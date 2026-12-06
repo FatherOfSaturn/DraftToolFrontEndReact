@@ -3,22 +3,16 @@ import type {
   ActiveLobbySort,
   DraftTypeFilter,
 } from '../model/activeLobbyFilters';
+import { DRAFT_TYPE_OPTIONS } from '../model/activeLobbyTypes';
 
 interface ActiveLobbyFiltersProps {
   value: ActiveLobbyFilterState;
   onChange: (next: ActiveLobbyFilterState) => void;
 }
 
-const TYPE_OPTIONS: { value: DraftTypeFilter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'burn', label: 'Burn' },
-  { value: 'classic', label: 'Classic' },
-  { value: 'pyramid', label: 'Pyramid' },
-];
-
 /**
- * Search, draft-type pills (desktop) / chips (mobile), the Hide Private and
- * Hide Full toggles (both breakpoints), and the mobile-only sort select.
+ * Search, the draft-type and sort selects, and the Hide Private / Hide Full
+ * toggles (both breakpoints). Sort stays mobile-only, matching the mockups.
  */
 export function ActiveLobbyFilters({ value, onChange }: ActiveLobbyFiltersProps) {
   function update(patch: Partial<ActiveLobbyFilterState>) {
@@ -42,27 +36,20 @@ export function ActiveLobbyFilters({ value, onChange }: ActiveLobbyFiltersProps)
       </div>
 
       <div className="flex flex-col lg:flex-row lg:items-center gap-sm">
-        <div className="flex items-center gap-xs overflow-x-auto no-scrollbar">
-          <div className="flex items-center gap-xs bg-surface-container-lowest p-1 rounded-lg border border-outline-variant/30">
-            {TYPE_OPTIONS.map((option) => {
-              const active = value.draftType === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => update({ draftType: option.value })}
-                  className={`shrink-0 px-3 py-1.5 rounded-md font-label-sm text-label-sm transition-all ${
-                    active
-                      ? 'bg-primary/20 text-primary border border-primary/40'
-                      : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 border border-transparent'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
+        <div className="flex items-center gap-sm">
+          <select
+            aria-label="Filter by draft type"
+            value={value.draftType}
+            onChange={(e) => update({ draftType: e.target.value as DraftTypeFilter })}
+            className="shrink-0 font-label-sm text-label-sm px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant/50 focus:border-primary focus:outline-none cursor-pointer"
+          >
+            <option value="all">All Types</option>
+            {DRAFT_TYPE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
 
           <select
             aria-label="Sort lobbies"

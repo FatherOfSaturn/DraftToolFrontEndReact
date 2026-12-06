@@ -35,6 +35,16 @@ export const DRAFT_TYPE_BADGE_CLASSES: Record<ActiveLobbyDraftType, string> = {
   burn: 'bg-tertiary/10 border-tertiary/30 text-tertiary',
 };
 
+/**
+ * Ordered options for the draft-type filter. Add new formats here (and to the
+ * `ActiveLobbyDraftType` union + label/badge maps) to grow the list.
+ */
+export const DRAFT_TYPE_OPTIONS: { value: ActiveLobbyDraftType; label: string }[] = [
+  { value: 'burn', label: DRAFT_TYPE_LABELS.burn },
+  { value: 'classic', label: DRAFT_TYPE_LABELS.classic },
+  { value: 'pyramid', label: DRAFT_TYPE_LABELS.pyramid },
+];
+
 const AVATAR_CLASSES = [
   'bg-primary/20 border-primary/40 text-primary',
   'bg-secondary/20 border-secondary/40 text-secondary',
