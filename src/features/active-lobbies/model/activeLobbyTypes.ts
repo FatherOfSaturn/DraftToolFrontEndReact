@@ -1,0 +1,59 @@
+/**
+ * View-model types for the Active Lobbies browser.
+ *
+ * This feature is deliberately self-contained: it reads from its own
+ * `activeLobbiesApi` stub and does not share types with `features/lobby`,
+ * which models a single lobby the user has already joined.
+ */
+
+export type ActiveLobbyDraftType = 'pyramid' | 'classic' | 'burn';
+export type ActiveLobbyVisibility = 'public' | 'private';
+
+export interface ActiveLobby {
+  /** Short join code, e.g. "AG-8842". */
+  lobbyCode: string;
+  cubeName: string;
+  creatorName: string;
+  draftType: ActiveLobbyDraftType;
+  playerCount: number;
+  maxPlayers: number;
+  /** ISO timestamp of when the lobby was created. */
+  createdAt: string;
+  visibility: ActiveLobbyVisibility;
+}
+
+export const DRAFT_TYPE_LABELS: Record<ActiveLobbyDraftType, string> = {
+  pyramid: 'Pyramid',
+  classic: 'Classic',
+  burn: 'Burn',
+};
+
+/** Badge classes per draft type, matching the existing ritual colour language. */
+export const DRAFT_TYPE_BADGE_CLASSES: Record<ActiveLobbyDraftType, string> = {
+  pyramid: 'bg-primary/10 border-primary/30 text-primary',
+  classic: 'bg-secondary/10 border-secondary/30 text-secondary',
+  burn: 'bg-tertiary/10 border-tertiary/30 text-tertiary',
+};
+
+const AVATAR_CLASSES = [
+  'bg-primary/20 border-primary/40 text-primary',
+  'bg-secondary/20 border-secondary/40 text-secondary',
+  'bg-tertiary/20 border-tertiary/40 text-tertiary',
+];
+
+export function isLobbyFull(lobby: Pick<ActiveLobby, 'playerCount' | 'maxPlayers'>): boolean {
+  return lobby.playerCount >= lobby.maxPlayers;
+}
+
+export function creatorInitial(name: string): string {
+  return name.trim().charAt(0).toUpperCase() || '?';
+}
+
+/** Stable avatar colour derived from the creator name, so rows don't flicker on re-render. */
+export function creatorAvatarClass(name: string): string {
+  let hash = 0;
+  for (const char of name) {
+    hash = (hash + char.charCodeAt(0)) % AVATAR_CLASSES.length;
+  }
+  return AVATAR_CLASSES[hash];
+}

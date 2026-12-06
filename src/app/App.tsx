@@ -16,6 +16,7 @@ import { BurnDraftSetupPage } from '../features/draft/pages/BurnDraftSetupPage';
 import type { RitualDefinition } from '../features/draft/pages/DraftSelectionPage';
 import { FeatureRequestPage } from '../features/feature-requests/pages/FeatureRequestPage';
 import { AdminPage } from '../features/admin/pages/AdminPage';
+import { ActiveLobbiesPage } from '../features/active-lobbies/pages/ActiveLobbiesPage';
 import { HomePage } from '../features/home/pages/HomePage';
 import { MulliganSimulatorPage } from '../features/mulligan-simulator/pages/MulliganSimulatorPage';
 import { ScrollToTop } from '../shared/components/ScrollToTop';
@@ -29,6 +30,7 @@ import { ThemeProvider } from '../shared/theme/ThemeContext';
  *   /draft-setup                   DraftSetupPage (create or join pyramid draft)
  *   /draft-setup/classic           ClassicDraftSetupPage (create or join classic draft)
  *   /draft-setup/burn              BurnDraftSetupPage (create or join burn draft)
+ *   /active-lobbies                ActiveLobbiesPage (browse open lobbies)
  *   /draft/:gameID/:playerName     DraftPage (the live draft board), via DraftRouteWrapper
  *   /classic-draft/:gameID/:playerName   ClassicDraftPage (the classic draft board), via ClassicDraftRouteWrapper
  *   /burn-draft/:gameID/:playerName      BurnDraftPage (the burn draft board), via BurnDraftRouteWrapper
@@ -57,6 +59,7 @@ export function App() {
               <Route path="/draft-setup" element={<DraftSetupRoute />} />
               <Route path="/draft-setup/classic" element={<ClassicDraftSetupRoute />} />
               <Route path="/draft-setup/burn" element={<BurnDraftSetupRoute />} />
+              <Route path="/active-lobbies" element={<ActiveLobbiesRoute />} />
               <Route path="/draft/:gameID/:playerName" element={<DraftRouteWrapper />} />
               <Route path="/classic-draft/:gameID/:playerName" element={<ClassicDraftRouteWrapper />} />
               <Route path="/burn-draft/:gameID/:playerName" element={<BurnDraftRouteWrapper />} />
@@ -150,4 +153,11 @@ function BurnDraftSetupRoute() {
       }
     />
   );
+}
+
+// The lobby browser is read-only for now; "Create Lobby" sends users to the
+// draft-type picker to choose a format before configuring a lobby.
+function ActiveLobbiesRoute() {
+  const navigate = useNavigate();
+  return <ActiveLobbiesPage onCreateLobby={() => navigate('/draft-selection')} />;
 }

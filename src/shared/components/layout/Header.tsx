@@ -20,6 +20,7 @@ interface NavLinkDef {
 
 const NAV_LINKS: NavLinkDef[] = [
   { label: 'Draft', to: '/draft-selection', icon: 'style', activePrefixes: ['/draft-setup', '/draft/'] },
+  { label: 'Lobbies', to: '/active-lobbies', icon: 'groups' },
   { label: 'Deck Building', to: '/deckbuilder', icon: 'dashboard' },
   { label: 'Mulligan Simulator', to: '/mulligan-simulator', icon: 'casino' },
   { label: 'Support', to: '/feature-requests', icon: 'lightbulb' },
