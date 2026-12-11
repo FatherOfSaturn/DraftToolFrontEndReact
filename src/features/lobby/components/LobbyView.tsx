@@ -1,10 +1,15 @@
 import { useToast } from '../../../shared/components/Toast';
 import type { LobbyInfo } from '../model/lobbyTypes';
+import { lobbySetupUrl } from '../lib/lobbyRoutes';
 
 interface LobbyViewProps {
   lobbyInfo: LobbyInfo;
   mySlotIndex: number;
   isHost: boolean;
+  /** Authoritative host slot from the realtime socket, when available. */
+  hostSlotIndex?: number | null;
+  /** Slots with an open socket; null when using the polling fallback. */
+  onlineSlots?: number[] | null;
   onStart: () => void;
   onLeave: () => void;
   onKickPlayer?: (slotIndex: number) => void;
@@ -22,6 +27,8 @@ export function LobbyView({
   lobbyInfo,
   mySlotIndex,
   isHost,
+  hostSlotIndex = null,
+  onlineSlots = null,
   onStart,
   onLeave,
   onKickPlayer,
@@ -29,11 +36,22 @@ export function LobbyView({
   error,
 }: LobbyViewProps) {
   const { showToast } = useToast();
-  const basePath =
-    lobbyInfo.draftType === 'pyramid' ? '/draft-setup' : `/draft-setup/${lobbyInfo.draftType}`;
-  const shareUrl = `${window.location.origin}${basePath}?lobby=${lobbyInfo.lobbyCode}`;
+  const shareUrl = `${window.location.origin}${lobbySetupUrl(lobbyInfo.draftType, lobbyInfo.lobbyCode)}`;
   const emptySlots = lobbyInfo.maxPlayers - lobbyInfo.players.length;
+  const configCubeName = lobbyInfo.config?.cubeName;
+  const configCubeID = lobbyInfo.config?.cubeID;
+  const cubeLabel =
+    typeof configCubeName === 'string' && configCubeName.trim()
+      ? configCubeName.trim()
+      : typeof configCubeID === 'string' && configCubeID.trim()
+        ? configCubeID.trim()
+        : null;
   const canStart = lobbyInfo.players.length >= lobbyInfo.minPlayers && !isStarting;
+
+  const resolvedHostSlot =
+    hostSlotIndex ??
+    lobbyInfo.players.find((player) => player.accountID === lobbyInfo.hostAccountID)?.slotIndex ??
+    null;
 
   async function copyLink() {
     try {
@@ -68,7 +86,7 @@ export function LobbyView({
             <p className="text-on-surface font-label-md mb-0.5">How the lobby works</p>
             <p>
               Share the link below to invite friends. After some time of not creating the game, the
-              lobby will be removed.
+              lobby will be removed. If the host leaves, the lobby is closed for everyone.
             </p>
           </div>
         </div>
@@ -78,6 +96,18 @@ export function LobbyView({
           <span className="bg-primary/10 text-primary font-label-sm px-3 py-1 rounded-full">
             {DRAFT_TYPE_LABELS[lobbyInfo.draftType] ?? lobbyInfo.draftType}
           </span>
+          {cubeLabel && (
+            <span className="inline-flex items-center gap-1.5 bg-surface-container-highest/70 text-on-surface-variant font-label-sm px-3 py-1 rounded-full border border-outline-variant/30">
+              <span className="material-symbols-outlined text-[14px]">deployed_code</span>
+              {cubeLabel}
+            </span>
+          )}
+          {lobbyInfo.privateLobby && (
+            <span className="inline-flex items-center gap-1.5 bg-tertiary/10 text-tertiary font-label-sm px-3 py-1 rounded-full">
+              <span className="material-symbols-outlined text-[14px]">lock</span>
+              Private
+            </span>
+          )}
           <span className="font-label-sm text-on-surface-variant">
             Code:
           </span>
@@ -117,7 +147,11 @@ export function LobbyView({
               )}
               <span
                 className="material-symbols-outlined text-[14px] ml-1 align-middle text-outline cursor-help"
-                title="The lobby updates automatically every few seconds. If a player closes the tab, they drop out of the roster after a short timeout."
+                title={
+                  onlineSlots
+                    ? 'Green dots show players whose lobby connection is live. Presence updates automatically.'
+                    : 'The lobby updates automatically every few seconds. If a player closes the tab, they drop out of the roster after a short timeout.'
+                }
               >
                 help
               </span>
@@ -128,6 +162,7 @@ export function LobbyView({
             const player = lobbyInfo.players.find((p) => p.slotIndex === i);
             const isMe = i === mySlotIndex;
             const isSlotEmpty = !player;
+            const isOnline = onlineSlots ? onlineSlots.includes(i) : null;
 
             return (
               <div
@@ -141,13 +176,21 @@ export function LobbyView({
                 }`}
               >
                 <div
-                  className={`w-8 h-8 rounded flex items-center justify-center font-label-md shrink-0 ${
+                  className={`relative w-8 h-8 rounded flex items-center justify-center font-label-md shrink-0 ${
                     isSlotEmpty
                       ? 'bg-surface-container-high text-outline'
                       : 'bg-primary/10 text-primary'
                   }`}
                 >
                   {i + 1}
+                  {isOnline !== null && !isSlotEmpty && (
+                    <span
+                      className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-surface-container ${
+                        isOnline ? 'bg-tertiary' : 'bg-outline/50'
+                      }`}
+                      title={isOnline ? 'Online' : 'Disconnected'}
+                    />
+                  )}
                 </div>
 
                 {isSlotEmpty ? (
@@ -159,11 +202,11 @@ export function LobbyView({
                       {isMe && (
                         <span className="font-label-sm text-primary ml-1">(You)</span>
                       )}
-                      {player.accountID === lobbyInfo.hostAccountID && (
+                      {i === resolvedHostSlot && (
                         <span className="font-label-sm text-secondary ml-1">Host</span>
                       )}
                     </span>
-                    {isHost && !isMe && player.accountID !== lobbyInfo.hostAccountID && (
+                    {isHost && !isMe && i !== resolvedHostSlot && (
                       <button
                         className="ml-auto text-outline hover:text-error hover:bg-error/10 rounded-md p-1 transition-colors"
                         onClick={() => {

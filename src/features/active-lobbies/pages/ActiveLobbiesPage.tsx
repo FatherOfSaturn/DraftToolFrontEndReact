@@ -3,12 +3,17 @@ import { Footer } from '../../../shared/components/layout/Footer';
 import { Header } from '../../../shared/components/layout/Header';
 import { Spinner } from '../../../shared/components/Spinner';
 import { useToast } from '../../../shared/components/Toast';
-import { getErrorMessage } from '../../../shared/lib/errors';
-import { getActiveLobbies } from '../api/activeLobbiesApi';
+import { useAuth } from '../../auth/AuthContext';
+import { lobbyApi } from '../../lobby/api/lobbyApi';
+import type { LobbyInfo } from '../../lobby/model/lobbyTypes';
+import { lobbyJoinErrorMessage } from '../../lobby/lib/lobbyErrors';
+import { saveLobbySession } from '../../lobby/lib/lobbySession';
+import { toActiveLobby } from '../api/activeLobbiesApi';
 import { ActiveLobbyCard } from '../components/ActiveLobbyCard';
 import { ActiveLobbyFilters } from '../components/ActiveLobbyFilters';
 import { ActiveLobbyTable } from '../components/ActiveLobbyTable';
 import { JoinLobbyModal } from '../components/JoinLobbyModal';
+import { useLobbyDirectory } from '../hooks/useLobbyDirectory';
 import {
   DEFAULT_ACTIVE_LOBBY_FILTERS,
   selectActiveLobbies,
@@ -19,57 +24,95 @@ import type { ActiveLobby } from '../model/activeLobbyTypes';
 export interface ActiveLobbiesPageProps {
   /** Routes to the draft-type picker so the user can start a new lobby. */
   onCreateLobby?: () => void;
+  /** Called after a successful join so the route can open the lobby view. */
+  onJoined?: (lobby: LobbyInfo) => void;
+}
+
+interface JoinInput {
+  displayName: string;
+  passkey?: string;
 }
 
 /**
- * Browse open draft lobbies. Data comes from the `activeLobbiesApi` stub;
- * joining only opens a confirmation modal and shows a placeholder toast until
- * the backend join endpoint exists.
+ * Browse open draft lobbies from the public REST directory and its
+ * `/ws/lobbies` updates. Joining posts to the real endpoint and then hands the
+ * lobby to the caller, which routes into the existing setup-page lobby view.
  */
-export function ActiveLobbiesPage({ onCreateLobby }: ActiveLobbiesPageProps) {
+export function ActiveLobbiesPage({ onCreateLobby, onJoined }: ActiveLobbiesPageProps) {
+  const { account } = useAuth();
   const { showToast } = useToast();
-  const [lobbies, setLobbies] = useState<ActiveLobby[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const directory = useLobbyDirectory();
+
   const [filters, setFilters] = useState<ActiveLobbyFilterState>(DEFAULT_ACTIVE_LOBBY_FILTERS);
   const [selectedLobby, setSelectedLobby] = useState<ActiveLobby | null>(null);
-  // Captured with the data so every "4m ago" label stays stable between renders.
-  const [loadedAt, setLoadedAt] = useState(() => Date.now());
-  const [reloadKey, setReloadKey] = useState(0);
+  const [isJoining, setIsJoining] = useState(false);
+  const [joinError, setJoinError] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
 
+  // Keep relative timestamps fresh without re-fetching the directory.
   useEffect(() => {
-    let cancelled = false;
-    setIsLoading(true);
-    setError(null);
+    const id = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
 
-    getActiveLobbies()
-      .then((list) => {
-        if (cancelled) return;
-        setLobbies(list);
-        setLoadedAt(Date.now());
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        setError(getErrorMessage(err));
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadKey]);
+  const lobbies = useMemo(
+    () => directory.lobbies.map(toActiveLobby),
+    [directory.lobbies]
+  );
 
   const visibleLobbies = useMemo(
     () => selectActiveLobbies(lobbies, filters),
     [lobbies, filters]
   );
 
-  function handleJoin(lobby: ActiveLobby) {
-    setSelectedLobby(null);
-    // Placeholder until the join endpoint exists — see activeLobbiesApi.ts.
-    showToast(`Joining lobby ${lobby.lobbyCode}`);
+  const isLoading = directory.loading;
+  const loadError = directory.error && lobbies.length === 0 ? directory.error : null;
+
+  async function handleJoin(input: JoinInput) {
+    if (!selectedLobby) return;
+
+    setIsJoining(true);
+    setJoinError(null);
+    const accountID = account?.accountID ?? null;
+
+    try {
+      const result = await lobbyApi.joinLobby(selectedLobby.lobbyCode, {
+        accountID,
+        displayName: input.displayName.trim(),
+        passkey: input.passkey,
+      });
+
+      const players = result.lobby.players;
+      const myPlayer =
+        (accountID ? players.find((player) => player.accountID === accountID) : undefined) ??
+        players.find((player) => player.displayName === input.displayName.trim()) ??
+        [...players].sort((a, b) => b.slotIndex - a.slotIndex)[0];
+
+      saveLobbySession({
+        lobbyCode: result.lobby.lobbyCode,
+        playerToken: result.playerToken,
+        slotIndex: myPlayer?.slotIndex ?? 0,
+        displayName: myPlayer?.displayName ?? input.displayName.trim(),
+        isHost: myPlayer?.accountID === result.lobby.hostAccountID,
+      });
+
+      showToast(`Joined lobby ${result.lobby.lobbyCode}`);
+      setSelectedLobby(null);
+      onJoined?.(result.lobby);
+    } catch (err) {
+      setJoinError(
+        lobbyJoinErrorMessage(err, {
+          privateLobby: selectedLobby.visibility === 'private',
+        })
+      );
+    } finally {
+      setIsJoining(false);
+    }
+  }
+
+  function openJoinModal(lobby: ActiveLobby) {
+    setJoinError(null);
+    setSelectedLobby(lobby);
   }
 
   return (
@@ -82,11 +125,12 @@ export function ActiveLobbiesPage({ onCreateLobby }: ActiveLobbiesPageProps) {
           <section className="mb-lg">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-md mb-md">
               <div>
-                <div className="flex items-center gap-sm mb-base">
+                <div className="flex flex-wrap items-center gap-sm mb-base">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/30 text-primary font-label-sm text-label-sm">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                     {isLoading ? 'Scanning…' : `${lobbies.length} RITUALS ACTIVE`}
                   </span>
+                  <DirectoryModeBadge mode={directory.mode} />
                 </div>
                 <h1 className="font-display text-display text-on-surface tracking-tight">
                   Active Lobbies
@@ -108,20 +152,20 @@ export function ActiveLobbiesPage({ onCreateLobby }: ActiveLobbiesPageProps) {
             <ActiveLobbyFilters value={filters} onChange={setFilters} />
           </section>
 
-          {isLoading ? (
+          {isLoading && lobbies.length === 0 ? (
             <div className="bg-surface-container-low/70 border border-outline-variant/40 rounded-xl">
               <Spinner className="py-xl" label="Loading active lobbies" />
             </div>
-          ) : error ? (
+          ) : loadError ? (
             <div className="bg-surface-container-low/70 border border-outline-variant/40 rounded-xl py-xl px-md text-center">
               <span className="material-symbols-outlined text-[40px] text-error mb-sm">error</span>
               <p className="font-headline-md text-headline-md text-on-surface">
                 Couldn't load lobbies
               </p>
-              <p className="font-body-md text-body-md text-on-surface-variant mt-xs">{error}</p>
+              <p className="font-body-md text-body-md text-on-surface-variant mt-xs">{loadError}</p>
               <button
                 type="button"
-                onClick={() => setReloadKey((key) => key + 1)}
+                onClick={() => void directory.refresh()}
                 className="mt-md inline-flex items-center gap-base px-4 py-2 rounded-lg border border-secondary/40 text-secondary font-label-sm text-label-sm hover:bg-secondary/10 transition-all active:scale-95"
               >
                 <span className="material-symbols-outlined text-[16px]">refresh</span>
@@ -142,11 +186,17 @@ export function ActiveLobbiesPage({ onCreateLobby }: ActiveLobbiesPageProps) {
             </div>
           ) : (
             <>
+              {directory.error && (
+                <div className="mb-sm rounded-lg border border-tertiary/30 bg-tertiary/10 px-sm py-2 font-label-sm text-label-sm text-tertiary flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[16px]">wifi_off</span>
+                  {directory.error}
+                </div>
+              )}
               <div className="hidden lg:block">
                 <ActiveLobbyTable
                   lobbies={visibleLobbies}
-                  now={loadedAt}
-                  onJoin={setSelectedLobby}
+                  now={now}
+                  onJoin={openJoinModal}
                 />
               </div>
               <div className="lg:hidden flex flex-col gap-sm">
@@ -154,8 +204,8 @@ export function ActiveLobbiesPage({ onCreateLobby }: ActiveLobbiesPageProps) {
                   <ActiveLobbyCard
                     key={lobby.lobbyCode}
                     lobby={lobby}
-                    now={loadedAt}
-                    onJoin={setSelectedLobby}
+                    now={now}
+                    onJoin={openJoinModal}
                   />
                 ))}
               </div>
@@ -169,11 +219,57 @@ export function ActiveLobbiesPage({ onCreateLobby }: ActiveLobbiesPageProps) {
       {selectedLobby && (
         <JoinLobbyModal
           lobby={selectedLobby}
-          onClose={() => setSelectedLobby(null)}
-          onJoin={handleJoin}
+          defaultDisplayName={account?.displayName || account?.email || ''}
+          isJoining={isJoining}
+          error={joinError}
+          onClose={() => {
+            if (isJoining) return;
+            setSelectedLobby(null);
+            setJoinError(null);
+          }}
+          onJoin={(input) => void handleJoin(input)}
         />
       )}
     </div>
+  );
+}
+
+function DirectoryModeBadge({ mode }: { mode: 'connecting' | 'live' | 'polling' | 'offline' }) {
+  if (mode === 'live') {
+    return (
+      <span
+        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-tertiary/10 border border-tertiary/30 text-tertiary font-label-sm text-label-sm"
+        title="Lobby list updates in realtime"
+      >
+        <span className="w-1.5 h-1.5 rounded-full bg-tertiary" />
+        LIVE
+      </span>
+    );
+  }
+  if (mode === 'polling') {
+    return (
+      <span
+        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-highest/70 border border-outline-variant/40 text-on-surface-variant font-label-sm text-label-sm"
+        title="Realtime updates unavailable; refreshing periodically"
+      >
+        <span className="material-symbols-outlined text-[13px]">sync</span>
+        POLLING
+      </span>
+    );
+  }
+  if (mode === 'offline') {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-error/10 border border-error/30 text-error font-label-sm text-label-sm">
+        <span className="material-symbols-outlined text-[13px]">wifi_off</span>
+        OFFLINE
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-highest/70 border border-outline-variant/40 text-on-surface-variant font-label-sm text-label-sm">
+      <span className="material-symbols-outlined text-[13px] animate-spin">sync</span>
+      CONNECTING
+    </span>
   );
 }
 

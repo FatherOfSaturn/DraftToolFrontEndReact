@@ -1,22 +1,22 @@
 /**
- * View-model types for the Active Lobbies browser.
- *
- * This feature is deliberately self-contained: it reads from its own
- * `activeLobbiesApi` stub and does not share types with `features/lobby`,
- * which models a single lobby the user has already joined.
+ * View-model types for the Active Lobbies browser. The directory is mapped from
+ * the shared `LobbySummary` contract in `activeLobbiesApi.ts`, keeping the
+ * components decoupled from REST/WebSocket payloads.
  */
 
 export type ActiveLobbyDraftType = 'pyramid' | 'classic' | 'burn';
 export type ActiveLobbyVisibility = 'public' | 'private';
 
 export interface ActiveLobby {
-  /** Short join code, e.g. "AG-8842". */
+  /** Backend lobby code, eight uppercase alphanumerics. */
   lobbyCode: string;
   cubeName: string;
   creatorName: string;
   draftType: ActiveLobbyDraftType;
   playerCount: number;
+  minPlayers: number;
   maxPlayers: number;
+  vacantSlots: number;
   /** ISO timestamp of when the lobby was created. */
   createdAt: string;
   visibility: ActiveLobbyVisibility;
@@ -51,8 +51,10 @@ const AVATAR_CLASSES = [
   'bg-tertiary/20 border-tertiary/40 text-tertiary',
 ];
 
-export function isLobbyFull(lobby: Pick<ActiveLobby, 'playerCount' | 'maxPlayers'>): boolean {
-  return lobby.playerCount >= lobby.maxPlayers;
+export function isLobbyFull(
+  lobby: Pick<ActiveLobby, 'playerCount' | 'maxPlayers' | 'vacantSlots'>
+): boolean {
+  return lobby.vacantSlots <= 0 || lobby.playerCount >= lobby.maxPlayers;
 }
 
 export function creatorInitial(name: string): string {

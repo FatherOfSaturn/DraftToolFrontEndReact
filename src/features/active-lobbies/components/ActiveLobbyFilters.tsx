@@ -27,7 +27,7 @@ export function ActiveLobbyFilters({ value, onChange }: ActiveLobbyFiltersProps)
         </span>
         <input
           className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg pl-10 pr-4 py-2 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all"
-          placeholder="Search by Cube Name, Creator, or Game ID..."
+          placeholder="Search by Cube Name, Creator, or Lobby Code..."
           type="text"
           value={value.search}
           onChange={(e) => update({ search: e.target.value })}

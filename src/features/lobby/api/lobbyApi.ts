@@ -1,21 +1,44 @@
-import type { LobbyInfo, CreateLobbyRequest, JoinLobbyResponse, LeaveLobbyRequest, JoinLobbyRequest, KickPlayerRequest, StartGameRequest } from '../model/lobbyTypes';
+import type {
+  CreateLobbyRequest,
+  JoinLobbyParams,
+  JoinLobbyResponse,
+  LobbyInfo,
+  LobbySummary,
+  WsTicketResponse,
+} from '../model/lobbyTypes';
 import { env } from '../../../config/env';
 import { requestJson } from '../../../shared/api/httpClient';
+import { normalizeLobbyInfo, normalizeLobbySummary } from '../model/lobbyMappers';
 import { mockLobbyApi } from './mockLobbyApi';
 
 const USE_MOCK = env.useMockGameApi;
 
 const segment = encodeURIComponent;
 
-function normalizeLobbyInfo(lobby: LobbyInfo): LobbyInfo {
-  return {
-    ...lobby,
-    status: lobby.status.toLowerCase() as LobbyInfo['status'],
-    draftType: lobby.draftType.toLowerCase() as LobbyInfo['draftType'],
-  };
+export interface ListLobbiesParams {
+  draftType?: string;
+  availableOnly?: boolean;
+  limit?: number;
 }
 
-const realLobbyApi = {
+export interface LobbyApi {
+  createLobby(req: CreateLobbyRequest): Promise<JoinLobbyResponse>;
+  joinLobby(lobbyCode: string, params: JoinLobbyParams): Promise<JoinLobbyResponse>;
+  leaveLobby(lobbyCode: string, playerToken: string): Promise<LobbyInfo>;
+  kickPlayer(
+    lobbyCode: string,
+    playerToken: string,
+    targetSlotIndex: number
+  ): Promise<LobbyInfo>;
+  pollLobby(lobbyCode: string, playerToken?: string): Promise<LobbyInfo>;
+  startLobby(lobbyCode: string, playerToken: string): Promise<LobbyInfo>;
+  listLobbies(params?: ListLobbiesParams): Promise<LobbySummary[]>;
+  createWsTicket(lobbyCode: string, playerToken: string): Promise<WsTicketResponse>;
+  /** Mock mode only: notify when the in-memory directory changes. */
+  subscribeDirectory(listener: () => void): () => void;
+}
+
+const realLobbyApi: LobbyApi = {
   /** POST /lobby — returns the lobby plus the host's own playerToken (201). */
   createLobby(req: CreateLobbyRequest): Promise<JoinLobbyResponse> {
     return requestJson<JoinLobbyResponse>('/lobby', {
@@ -26,20 +49,22 @@ const realLobbyApi = {
 
   joinLobby(
     lobbyCode: string,
-    accountID: string | null,
-    displayName: string
+    { accountID, displayName, passkey }: JoinLobbyParams
   ): Promise<JoinLobbyResponse> {
-    const body: JoinLobbyRequest = { accountID, displayName };
     return requestJson<JoinLobbyResponse>(`/lobby/${segment(lobbyCode)}/join`, {
       method: 'POST',
-      body: JSON.stringify(body),
+      body: JSON.stringify({
+        accountID,
+        displayName,
+        ...(passkey ? { passkey } : {}),
+      }),
     }).then((res) => ({ ...res, lobby: normalizeLobbyInfo(res.lobby) }));
   },
 
   leaveLobby(lobbyCode: string, playerToken: string): Promise<LobbyInfo> {
     return requestJson<LobbyInfo>(`/lobby/${segment(lobbyCode)}/leave`, {
       method: 'POST',
-      body: JSON.stringify({ playerToken } satisfies LeaveLobbyRequest),
+      body: JSON.stringify({ playerToken }),
     }).then(normalizeLobbyInfo);
   },
 
@@ -50,7 +75,7 @@ const realLobbyApi = {
   ): Promise<LobbyInfo> {
     return requestJson<LobbyInfo>(`/lobby/${segment(lobbyCode)}/kick`, {
       method: 'POST',
-      body: JSON.stringify({ playerToken, targetSlotIndex } satisfies KickPlayerRequest),
+      body: JSON.stringify({ playerToken, targetSlotIndex }),
     }).then(normalizeLobbyInfo);
   },
 
@@ -63,9 +88,35 @@ const realLobbyApi = {
   startLobby(lobbyCode: string, playerToken: string): Promise<LobbyInfo> {
     return requestJson<LobbyInfo>(`/lobby/${segment(lobbyCode)}/start`, {
       method: 'POST',
-      body: JSON.stringify({ playerToken } satisfies StartGameRequest),
+      body: JSON.stringify({ playerToken }),
     }).then(normalizeLobbyInfo);
+  },
+
+  /** GET /lobby — public directory of waiting lobbies (newest first, max 100). */
+  listLobbies({ draftType, availableOnly, limit = 100 }: ListLobbiesParams = {}): Promise<
+    LobbySummary[]
+  > {
+    const query = new URLSearchParams();
+    if (draftType && draftType !== 'all') query.set('draftType', draftType);
+    if (availableOnly) query.set('availableOnly', 'true');
+    query.set('limit', String(Math.min(100, Math.max(1, limit))));
+
+    return requestJson<LobbySummary[]>(`/lobby?${query.toString()}`).then((rows) =>
+      rows.map(normalizeLobbySummary)
+    );
+  },
+
+  /** POST /lobby/{code}/ws-ticket — single-use ticket for the lobby socket. */
+  createWsTicket(lobbyCode: string, playerToken: string): Promise<WsTicketResponse> {
+    return requestJson<WsTicketResponse>(`/lobby/${segment(lobbyCode)}/ws-ticket`, {
+      method: 'POST',
+      body: JSON.stringify({ playerToken }),
+    });
+  },
+
+  subscribeDirectory(): () => void {
+    return () => {};
   },
 };
 
-export const lobbyApi = USE_MOCK ? mockLobbyApi : realLobbyApi;
+export const lobbyApi: LobbyApi = USE_MOCK ? mockLobbyApi : realLobbyApi;

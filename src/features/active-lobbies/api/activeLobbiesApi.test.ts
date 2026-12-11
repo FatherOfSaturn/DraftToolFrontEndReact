@@ -1,27 +1,51 @@
 import { describe, expect, it } from 'vitest';
-import { getActiveLobbies } from './activeLobbiesApi';
+import type { LobbySummary } from '../../lobby/model/lobbyTypes';
+import { toActiveLobby } from './activeLobbiesApi';
 
-describe('getActiveLobbies (stub)', () => {
-  it('returns the sample lobbies with a complete shape', async () => {
-    const lobbies = await getActiveLobbies();
+const summary = (overrides: Partial<LobbySummary> = {}): LobbySummary => ({
+  lobbyCode: 'ABCD2345',
+  draftType: 'classic',
+  creatorDisplayName: 'VoidWalker_99',
+  privateLobby: false,
+  currentPlayers: 6,
+  minPlayers: 4,
+  maxPlayers: 8,
+  vacantSlots: 2,
+  status: 'waiting',
+  createdAt: '2026-01-01T12:00:00.000Z',
+  cubeName: 'Innistrad Remastered',
+  cubeID: 'innistrad',
+  ...overrides,
+});
 
-    expect(lobbies).toHaveLength(5);
-    for (const lobby of lobbies) {
-      expect(lobby.lobbyCode).toMatch(/^AG-\d{4}$/);
-      expect(lobby.cubeName.length).toBeGreaterThan(0);
-      expect(lobby.creatorName.length).toBeGreaterThan(0);
-      expect(['pyramid', 'classic', 'burn']).toContain(lobby.draftType);
-      expect(lobby.playerCount).toBeGreaterThan(0);
-      expect(lobby.playerCount).toBeLessThanOrEqual(lobby.maxPlayers);
-      expect(['public', 'private']).toContain(lobby.visibility);
-      expect(Number.isNaN(Date.parse(lobby.createdAt))).toBe(false);
-    }
+describe('toActiveLobby', () => {
+  it('maps the backend summary into the browser view model', () => {
+    const lobby = toActiveLobby(summary());
+
+    expect(lobby).toMatchObject({
+      lobbyCode: 'ABCD2345',
+      cubeName: 'Innistrad Remastered',
+      creatorName: 'VoidWalker_99',
+      draftType: 'classic',
+      playerCount: 6,
+      minPlayers: 4,
+      maxPlayers: 8,
+      vacantSlots: 2,
+      visibility: 'public',
+    });
   });
 
-  it('includes both private and full lobbies so the filters are demonstrable', async () => {
-    const lobbies = await getActiveLobbies();
-    expect(lobbies.some((l) => l.visibility === 'private')).toBe(true);
-    expect(lobbies.some((l) => l.playerCount >= l.maxPlayers)).toBe(true);
-    expect(lobbies.some((l) => l.visibility === 'public' && l.playerCount < l.maxPlayers)).toBe(true);
+  it('marks private lobbies and falls back to the cube ID until the API sends a name', () => {
+    const lobby = toActiveLobby(
+      summary({ privateLobby: true, cubeName: null, cubeID: 'vintage-powered' })
+    );
+
+    expect(lobby.visibility).toBe('private');
+    expect(lobby.cubeName).toBe('vintage-powered');
+  });
+
+  it('uses a neutral placeholder when neither cube name nor ID is available', () => {
+    const lobby = toActiveLobby(summary({ cubeName: null, cubeID: null }));
+    expect(lobby.cubeName).toBe('Unnamed Cube');
   });
 });

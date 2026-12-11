@@ -4,52 +4,78 @@ import { DraftTypeBadge } from './LobbyBadges';
 
 interface JoinLobbyModalProps {
   lobby: ActiveLobby;
+  defaultDisplayName?: string;
+  isJoining?: boolean;
+  error?: string | null;
   onClose: () => void;
-  onJoin: (lobby: ActiveLobby) => void;
+  onJoin: (input: { displayName: string; passkey?: string }) => void;
 }
 
 /**
- * Join confirmation for both public and private lobbies. Private lobbies ask
- * for the lobby password; nothing is submitted yet — the page shows a stub
- * toast until the join endpoint exists (see activeLobbiesApi.ts).
+ * Real join confirmation for both public and private lobbies. Private lobbies
+ * require the passkey; the page posts to `/lobby/{code}/join` and then routes
+ * into the setup page's lobby view.
  */
-export function JoinLobbyModal({ lobby, onClose, onJoin }: JoinLobbyModalProps) {
+export function JoinLobbyModal({
+  lobby,
+  defaultDisplayName = '',
+  isJoining = false,
+  error,
+  onClose,
+  onJoin,
+}: JoinLobbyModalProps) {
   const isPrivate = lobby.visibility === 'private';
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const passwordRef = useRef<HTMLInputElement>(null);
+  const [displayName, setDisplayName] = useState(defaultDisplayName);
+  const [passkey, setPasskey] = useState('');
+  const [showPasskey, setShowPasskey] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const passkeyRef = useRef<HTMLInputElement>(null);
+  const nameTouchedRef = useRef(false);
 
   useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose();
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !isJoining) onClose();
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [onClose, isJoining]);
 
   useEffect(() => {
-    if (isPrivate) passwordRef.current?.focus();
-  }, [isPrivate]);
+    // The account can finish loading after the modal mounts; fill the name
+    // only while the field is still untouched.
+    if (defaultDisplayName && !nameTouchedRef.current && !displayName.trim()) {
+      setDisplayName(defaultDisplayName);
+      return;
+    }
+    if (!displayName.trim()) nameRef.current?.focus();
+    else if (isPrivate) passkeyRef.current?.focus();
+  }, [defaultDisplayName, displayName, isPrivate]);
 
-  const canJoin = !isPrivate || password.trim().length > 0;
+  const canJoin =
+    displayName.trim().length > 0 && (!isPrivate || passkey.trim().length > 0) && !isJoining;
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
     if (!canJoin) return;
-    onJoin(lobby);
+    onJoin({
+      displayName: displayName.trim(),
+      passkey: passkey.trim() || undefined,
+    });
   }
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-surface-dim/80 backdrop-blur-md p-4"
-      onClick={onClose}
+      onClick={() => {
+        if (!isJoining) onClose();
+      }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="join-lobby-modal-title"
     >
       <form
         onSubmit={handleSubmit}
-        onClick={(e) => e.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         className="w-full max-w-md bg-surface-container-low border border-outline-variant/40 rounded-xl shadow-[0_12px_32px_-8px_rgba(0,0,0,0.6)] overflow-hidden"
       >
         <div className="flex items-center justify-between px-md py-4 border-b border-outline-variant/30 bg-surface-container-lowest/60">
@@ -67,8 +93,9 @@ export function JoinLobbyModal({ lobby, onClose, onJoin }: JoinLobbyModalProps) 
           <button
             type="button"
             aria-label="Close modal"
-            className="p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors"
+            className="p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors disabled:opacity-40"
             onClick={onClose}
+            disabled={isJoining}
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
@@ -95,53 +122,90 @@ export function JoinLobbyModal({ lobby, onClose, onJoin }: JoinLobbyModalProps) 
             </div>
           </div>
 
+          <div>
+            <label
+              className="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-base"
+              htmlFor="join-display-name"
+            >
+              Display Name
+            </label>
+            <input
+              ref={nameRef}
+              id="join-display-name"
+              className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all"
+              placeholder="Your display name"
+              type="text"
+              value={displayName}
+              onChange={(event) => {
+                nameTouchedRef.current = true;
+                setDisplayName(event.target.value);
+              }}
+              maxLength={50}
+              autoComplete="nickname"
+              disabled={isJoining}
+            />
+          </div>
+
           {isPrivate && (
             <div>
               <label
                 className="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-base"
-                htmlFor="lobby-password"
+                htmlFor="lobby-passkey"
               >
-                Lobby Password
+                Lobby Passkey
               </label>
               <div className="relative">
                 <input
-                  ref={passwordRef}
-                  id="lobby-password"
+                  ref={passkeyRef}
+                  id="lobby-passkey"
                   className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg pl-4 pr-10 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all"
-                  placeholder="Enter ritual password..."
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter lobby passkey..."
+                  type={showPasskey ? 'text' : 'password'}
+                  value={passkey}
+                  onChange={(event) => setPasskey(event.target.value)}
                   autoComplete="off"
+                  maxLength={64}
+                  disabled={isJoining}
                 />
                 <button
                   type="button"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPasskey ? 'Hide passkey' : 'Show passkey'}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface transition-colors"
-                  onClick={() => setShowPassword((v) => !v)}
+                  onClick={() => setShowPasskey((visible) => !visible)}
                 >
                   <span className="material-symbols-outlined text-[20px]">
-                    {showPassword ? 'visibility_off' : 'visibility'}
+                    {showPasskey ? 'visibility_off' : 'visibility'}
                   </span>
                 </button>
               </div>
             </div>
           )}
 
+          {error && (
+            <p className="text-sm text-error flex items-start gap-1.5" role="alert">
+              <span className="material-symbols-outlined text-[18px] shrink-0">error</span>
+              {error}
+            </p>
+          )}
+
           <div className="flex gap-sm">
             <button
               type="button"
-              className="flex-1 px-4 py-2 rounded-lg border border-outline-variant/50 text-on-surface-variant font-label-md text-label-md hover:text-on-surface hover:bg-surface-container-high/50 transition-all active:scale-95"
+              className="flex-1 px-4 py-2 rounded-lg border border-outline-variant/50 text-on-surface-variant font-label-md text-label-md hover:text-on-surface hover:bg-surface-container-high/50 transition-all active:scale-95 disabled:opacity-40"
               onClick={onClose}
+              disabled={isJoining}
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!canJoin}
-              className="flex-1 px-5 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold hover:brightness-110 transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100 disabled:active:scale-100 shadow-[0_0_16px_var(--glow-primary)]"
+              className="flex-1 px-5 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold hover:brightness-110 transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100 disabled:active:scale-100 shadow-[0_0_16px_var(--glow-primary)] flex items-center justify-center gap-2"
             >
-              Join Lobby
+              {isJoining && (
+                <span className="material-symbols-outlined animate-spin text-[18px]">sync</span>
+              )}
+              {isJoining ? 'Joining…' : 'Join Lobby'}
             </button>
           </div>
         </div>

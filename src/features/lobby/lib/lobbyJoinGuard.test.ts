@@ -14,6 +14,8 @@ function makeLobby(players: Array<{ accountID: string | null; displayName: strin
     draftType: 'pyramid',
     config: {},
     hostAccountID: players[0]?.accountID ?? '',
+    creatorDisplayName: players[0]?.displayName ?? 'Host',
+    privateLobby: false,
     players: players.map((p, i) => ({
       accountID: p.accountID,
       displayName: p.displayName,

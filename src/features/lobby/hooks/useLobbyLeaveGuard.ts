@@ -16,6 +16,10 @@ export function useLobbyLeaveGuard(
     const token = playerToken;
     if (!code || !token || status !== 'waiting') return;
 
+    // A new lobby in the same hook instance (leave, then create/join again)
+    // must not inherit the previous lobby's "already reported leave" flag.
+    leftRef.current = false;
+
     const settledCode = code;
     const settledToken = token;
 

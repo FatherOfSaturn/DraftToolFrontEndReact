@@ -6,8 +6,8 @@ interface JoinLobbyButtonProps {
 }
 
 /**
- * Shared Join/Full action for the desktop table and mobile cards.
- * Join currently opens the (stubbed) join modal — see ActiveLobbiesPage.
+ * Shared Join/Full action for the desktop table and mobile cards. Join opens
+ * the real join dialog; the page handles the REST join and navigation.
  */
 export function JoinLobbyButton({ lobby, onJoin }: JoinLobbyButtonProps) {
   if (isLobbyFull(lobby)) {

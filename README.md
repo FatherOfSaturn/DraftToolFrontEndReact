@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-The default API base URL is `http://localhost:8080`. Copy `.env.example` to `.env.local` and configure Google OAuth before using account login.
+The default API base URL is `http://localhost:8080`. Copy `.env.example` to `.env.local` and configure Google OAuth before using account login. The dev server listens on `0.0.0.0:5180` and proxies `/ws` to the backend.
 
 ```bash
 npm run typecheck   # TypeScript without emitting files
@@ -56,7 +56,10 @@ Feature folders own their pages, components, hooks, API adapters, and models. `s
 | `/draft-selection` | Format picker; classic format continues to Classic Draft setup |
 | `/draft-setup` | Create or find a Pyramid Draft game |
 | `/draft-setup/classic` | Create or find a Classic Draft game (lobby-based) |
+| `/draft-setup/burn` | Create or find a Burn Draft game (lobby-based) |
+| `/active-lobbies` | Browse waiting lobbies, join public/private tables, and create a new lobby |
 | `/draft/:gameID/:playerName` | Live Pyramid Draft board |
+| `/burn-draft/:gameID/:playerName` | Live Burn Draft board |
 | `/classic-draft/:gameID/:playerName` | Live Classic Draft board |
 | `/deckbuilder/:gameID?/:playerName?` | Imported deck or drafted-card workspace |
 | `/account` | Protected account profile, saved decks, and mock past drafts |
@@ -70,11 +73,30 @@ Only `/account` is auth-guarded. Other routes can still call game endpoints with
 | Variable | Default | Purpose |
 |---|---|---|
 | `VITE_API_BASE_URL` | `http://localhost:8080` | Base URL used by the shared HTTP client for game and account requests. |
+| `VITE_WS_BASE_URL` | empty | Optional WebSocket origin (for example `wss://api.example.com`). Empty uses the page origin so Vite/nginx can proxy `/ws`. |
 | `VITE_GOOGLE_CLIENT_ID` | empty | Google OAuth web client ID. Without it, the login page reports that Google Sign-In is unavailable. |
-| `VITE_USE_MOCK_API` | `false` | Replaces the draft `gameApi` and `classicGameApi` with in-memory implementations. Account APIs remain real. |
+| `VITE_USE_MOCK_API` | `false` | Replaces draft game APIs **and the lobby directory/per-lobby transports** with in-memory implementations. Account APIs remain real. |
 | `VITE_SKIP_AUTH` | `false` | In development only, bypasses the `/account` route guard. It does not create an account or mock account data and has no effect in production builds. |
 
 The game mocks support generated games, picks, and loading states without the game backend. They are memory-only, use placeholder cards, and do not model real cube contents or balance. The classic mock implements the full seat-to-seat pass and completion lifecycle; the pyramid mock does not complete the merge-and-swap lifecycle. They are not a replacement for the account backend.
+
+## Lobbies And Realtime
+
+The Active Lobbies browser and the three setup pages use the real lobby
+contract: `GET /lobby` for the directory, `/ws/lobbies` for live directory
+updates, and per-lobby WebSockets authenticated with `POST
+/lobby/{code}/ws-ticket`. REST polling is a fallback when the socket cannot be
+opened. Private lobbies require the passkey returned by the host, and a host
+leaving deletes the lobby.
+
+`VITE_WS_BASE_URL` can point the app at a separate WebSocket origin. When it is
+empty, sockets use the page origin: Vite proxies `/ws` to `localhost:8080` in
+development, and `nginx.conf` proxies `/ws/` in production. The backend must
+allow the frontend's origin in `LOBBY_WS_ALLOWED_ORIGINS`; the backend dev
+profile currently needs `http://localhost:5180` added. See
+[the backend handoff](./docs/backend-lobby-integration.md) for the exact
+changes, including the requested `cubeID`/`cubeName` directory fields. In mock
+mode the seeded private lobbies use the passkey `friends-only`.
 
 ## Current Data Boundaries
 

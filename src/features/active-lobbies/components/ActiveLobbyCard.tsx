@@ -1,5 +1,6 @@
 import { isLobbyFull, type ActiveLobby } from '../model/activeLobbyTypes';
-import { formatRelativeTime } from '../model/activeLobbyFilters';import { DraftTypeBadge, VisibilityBadge } from './LobbyBadges';
+import { formatRelativeTime } from '../model/activeLobbyFilters';
+import { DraftTypeBadge, VisibilityBadge } from './LobbyBadges';
 import { JoinLobbyButton } from './JoinLobbyButton';
 
 interface ActiveLobbyCardProps {

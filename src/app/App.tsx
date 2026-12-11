@@ -17,6 +17,7 @@ import type { RitualDefinition } from '../features/draft/pages/DraftSelectionPag
 import { FeatureRequestPage } from '../features/feature-requests/pages/FeatureRequestPage';
 import { AdminPage } from '../features/admin/pages/AdminPage';
 import { ActiveLobbiesPage } from '../features/active-lobbies/pages/ActiveLobbiesPage';
+import { lobbySetupUrl } from '../features/lobby/lib/lobbyRoutes';
 import { HomePage } from '../features/home/pages/HomePage';
 import { MulliganSimulatorPage } from '../features/mulligan-simulator/pages/MulliganSimulatorPage';
 import { ScrollToTop } from '../shared/components/ScrollToTop';
@@ -155,9 +156,14 @@ function BurnDraftSetupRoute() {
   );
 }
 
-// The lobby browser is read-only for now; "Create Lobby" sends users to the
-// draft-type picker to choose a format before configuring a lobby.
+// "Create Lobby" sends users to the format picker; a successful join opens the
+// matching setup page with the saved session so its lobby view hydrates.
 function ActiveLobbiesRoute() {
   const navigate = useNavigate();
-  return <ActiveLobbiesPage onCreateLobby={() => navigate('/draft-selection')} />;
+  return (
+    <ActiveLobbiesPage
+      onCreateLobby={() => navigate('/draft-selection')}
+      onJoined={(lobby) => navigate(lobbySetupUrl(lobby.draftType, lobby.lobbyCode))}
+    />
+  );
 }
