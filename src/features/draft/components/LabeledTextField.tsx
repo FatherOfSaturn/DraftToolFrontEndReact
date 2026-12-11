@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 interface LabeledTextFieldProps {
   label: string;
   placeholder: string;
@@ -8,6 +10,10 @@ interface LabeledTextFieldProps {
   tooltip?: string;
   /** Rendered under the input (e.g. a join conflict on the name field). */
   error?: string | null;
+  /** Extra helper line under the input, shown when there is no error. */
+  hint?: ReactNode;
+  /** Async validation state shown next to the label. */
+  status?: 'loading' | 'valid' | 'invalid';
 }
 
 export function LabeledTextField({
@@ -19,6 +25,8 @@ export function LabeledTextField({
   inputClassName = '',
   tooltip,
   error,
+  hint,
+  status,
 }: LabeledTextFieldProps) {
   return (
     <div className="relative">
@@ -34,6 +42,33 @@ export function LabeledTextField({
             </span>
           </span>
         )}
+        {status === 'loading' && (
+          <span
+            role="status"
+            aria-label="Looking up cube"
+            className="material-symbols-outlined text-base text-on-surface-variant animate-spin"
+          >
+            progress_activity
+          </span>
+        )}
+        {status === 'valid' && (
+          <span
+            role="img"
+            aria-label="Cube found"
+            className="material-symbols-outlined text-base text-success"
+          >
+            check_circle
+          </span>
+        )}
+        {status === 'invalid' && (
+          <span
+            role="img"
+            aria-label="Cube not found"
+            className="material-symbols-outlined text-base text-error"
+          >
+            cancel
+          </span>
+        )}
       </div>
       <input
         className={`w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 text-on-surface focus:outline-none input-glow transition-all font-label-md ${inputClassName}`}
@@ -43,7 +78,11 @@ export function LabeledTextField({
         onChange={(e) => onChange(e.target.value)}
         maxLength={100}
       />
-      {error && <p className="mt-2 text-sm text-error">{error}</p>}
+      {error ? (
+        <p className="mt-2 text-sm text-error">{error}</p>
+      ) : hint ? (
+        <div className="mt-2 text-sm text-on-surface-variant">{hint}</div>
+      ) : null}
     </div>
   );
 }

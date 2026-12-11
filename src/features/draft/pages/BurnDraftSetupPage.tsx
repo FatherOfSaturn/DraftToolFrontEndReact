@@ -10,6 +10,8 @@ import { LobbyConnecting } from '../../lobby/components/LobbyConnecting';
 import { JoinLobbyPrompt } from '../../lobby/components/JoinLobbyPrompt';
 import { PrivateLobbyFields } from '../../lobby/components/PrivateLobbyFields';
 import { useLobbyRoom } from '../../lobby/hooks/useLobbyRoom';
+import { useCubeLookup } from '../hooks/useCubeLookup';
+import { CubeLookupHint, cubeLookupFieldStatus } from '../components/CubeLookupStatus';
 import { getErrorMessage } from '../../../shared/lib/errors';
 import { CUBE_ID_TOOLTIP } from '../../../shared/lib/cubeTooltip';
 import { useAuth } from '../../auth/AuthContext';
@@ -53,6 +55,16 @@ export function BurnDraftSetupPage({ onEnterDraft }: BurnDraftSetupPageProps) {
   const [createError, setCreateError] = useState<string | null>(null);
 
   const room = useLobbyRoom({ onEnterDraft });
+
+  const cubeLookup = useCubeLookup(cubeID);
+  const cubeReady = cubeLookup.status === 'success' && cubeLookup.cube !== null;
+
+  // The cube size is authoritative from the cube lookup; the field is read-only.
+  useEffect(() => {
+    if (cubeLookup.status === 'success' && cubeLookup.cube) {
+      setCubeSize(cubeLookup.cube.cardCount);
+    }
+  }, [cubeLookup.status, cubeLookup.cube]);
 
   // ---- Live calculator + validation (mirrors the standalone burn-calculator) ----
   const closedPolicy: BurnRemainderPolicy =
@@ -106,6 +118,9 @@ export function BurnDraftSetupPage({ onEnterDraft }: BurnDraftSetupPageProps) {
     if (calc.distributed > cubeSize) {
       e.cubeSizeFit = `Not enough cards! This draft needs ${calc.distributed.toLocaleString()} but the cube only has ${cubeSize.toLocaleString()}.`;
     }
+    if (!e.cubeID && cubeLookup.status === 'error' && cubeLookup.error) {
+      e.cubeLookup = cubeLookup.error;
+    }
     return e;
   }, [
     cubeID,
@@ -117,12 +132,18 @@ export function BurnDraftSetupPage({ onEnterDraft }: BurnDraftSetupPageProps) {
     cardsDraftedPerPack,
     cardsBurnedPerPack,
     calc.distributed,
+    cubeLookup.status,
+    cubeLookup.error,
   ]);
 
   const errorList = Object.values(errors);
-  const isValid = errorList.length === 0;
+  const isValid = errorList.length === 0 && cubeReady;
 
   async function handleCreateLobby() {
+    if (!cubeReady) {
+      setCreateError('Look up a valid cube before creating the lobby.');
+      return;
+    }
     if (!isValid) {
       setCreateError('Fix the highlighted fields before creating the lobby.');
       return;
@@ -140,6 +161,7 @@ export function BurnDraftSetupPage({ onEnterDraft }: BurnDraftSetupPageProps) {
         draftType: 'burn',
         config: {
           cubeID: cubeID.trim(),
+          ...(cubeLookup.cube ? { cubeName: cubeLookup.cube.cubeName } : {}),
           packsPerPlayer,
           cardsPerPack,
           cardsDraftedPerPack,
@@ -221,7 +243,9 @@ export function BurnDraftSetupPage({ onEnterDraft }: BurnDraftSetupPageProps) {
                       value={cubeID}
                       onChange={setCubeID}
                       tooltip={CUBE_ID_TOOLTIP}
-                      error={errors.cubeID}
+                      error={errors.cubeID ?? cubeLookup.error}
+                      hint={cubeLookup.status === 'success' ? <CubeLookupHint lookup={cubeLookup} /> : null}
+                      status={cubeLookupFieldStatus(cubeLookup)}
                     />
                     <LabeledTextField
                       label={account ? 'YOUR NAME (AUTO-POPULATED)' : 'YOUR NAME'}
@@ -254,7 +278,8 @@ export function BurnDraftSetupPage({ onEnterDraft }: BurnDraftSetupPageProps) {
                         max={100000}
                         onChange={setCubeSize}
                         error={errors.cubeSize}
-                        tooltip="The total number of cards in the cube. Used for the coverage bar and to check the draft fits within the cube."
+                        disabled
+                        tooltip="Read from the cube after the Cube ID is verified. Used for the coverage bar and to check the draft fits within the cube."
                       />
                       <StepperInput
                         label="PLAYERS"
@@ -639,24 +664,26 @@ interface NumberInputProps {
   onChange: (value: number) => void;
   error?: string;
   tooltip?: string;
+  disabled?: boolean;
 }
 
-function NumberInput({ label, value, min, max, onChange, error, tooltip }: NumberInputProps) {
+function NumberInput({ label, value, min, max, onChange, error, tooltip, disabled }: NumberInputProps) {
   const invalid = Boolean(error);
   return (
     <div className="flex flex-col gap-xs">
       <div className="flex items-center gap-1.5">
-        <span className="font-label-sm text-outline">{label}</span>
+        <span className={`font-label-sm ${disabled ? 'text-on-surface-variant/60' : 'text-outline'}`}>{label}</span>
         {tooltip && <HelpTooltip text={tooltip} label={label} />}
       </div>
       <input
-        className={`w-full bg-surface-container-lowest rounded-lg px-3 py-2 font-display text-[18px] text-on-surface focus:outline-none input-glow transition-all border ${
+        className={`w-full bg-surface-container-lowest rounded-lg px-3 py-2 font-display text-[18px] focus:outline-none input-glow transition-all border ${
           invalid ? 'border-error' : 'border-outline/20'
-        }`}
+        } ${disabled ? 'text-on-surface-variant/60 cursor-not-allowed opacity-70' : 'text-on-surface'}`}
         type="number"
         min={min}
         max={max}
         value={Number.isNaN(value) ? '' : value}
+        disabled={disabled}
         onChange={(e) => {
           const next = Math.floor(Number(e.target.value));
           onChange(Number.isNaN(next) ? min : next);

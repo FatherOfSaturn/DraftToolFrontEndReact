@@ -9,6 +9,8 @@ import { LobbyConnecting } from '../../lobby/components/LobbyConnecting';
 import { JoinLobbyPrompt } from '../../lobby/components/JoinLobbyPrompt';
 import { PrivateLobbyFields } from '../../lobby/components/PrivateLobbyFields';
 import { useLobbyRoom } from '../../lobby/hooks/useLobbyRoom';
+import { useCubeLookup } from '../hooks/useCubeLookup';
+import { CubeLookupHint, cubeLookupFieldStatus } from '../components/CubeLookupStatus';
 import { getErrorMessage } from '../../../shared/lib/errors';
 import { CUBE_ID_TOOLTIP } from '../../../shared/lib/cubeTooltip';
 import { useAuth } from '../../auth/AuthContext';
@@ -45,8 +47,14 @@ export function DraftSetupPage({ onEnterDraft }: DraftSetupPageProps) {
   const [createError, setCreateError] = useState<string | null>(null);
 
   const room = useLobbyRoom({ onEnterDraft });
+  const cubeLookup = useCubeLookup(cubeID);
+  const cubeReady = cubeLookup.status === 'success' && cubeLookup.cube !== null;
 
   async function handleCreateLobby() {
+    if (!cubeReady) {
+      setCreateError('Look up a valid cube before creating the lobby.');
+      return;
+    }
     if (!cubeID.trim() || !yourName.trim()) {
       setCreateError('Cube ID and your name are required.');
       return;
@@ -64,6 +72,7 @@ export function DraftSetupPage({ onEnterDraft }: DraftSetupPageProps) {
         draftType: 'pyramid',
         config: {
           cubeID: cubeID.trim(),
+          ...(cubeLookup.cube ? { cubeName: cubeLookup.cube.cubeName } : {}),
           numberOfDoubleDraftPicksPerPlayer: extraPicks,
         },
         hostDisplayName: yourName.trim(),
@@ -137,6 +146,9 @@ export function DraftSetupPage({ onEnterDraft }: DraftSetupPageProps) {
                     value={cubeID}
                     onChange={setCubeID}
                     tooltip={CUBE_ID_TOOLTIP}
+                    error={cubeLookup.error}
+                    hint={cubeLookup.status === 'success' ? <CubeLookupHint lookup={cubeLookup} /> : null}
+                    status={cubeLookupFieldStatus(cubeLookup)}
                   />
                   <LabeledTextField
                     label={account ? 'YOUR NAME (AUTO-POPULATED)' : 'YOUR NAME'}
@@ -190,7 +202,7 @@ export function DraftSetupPage({ onEnterDraft }: DraftSetupPageProps) {
                 <button
                   className="w-full mt-lg mana-gradient text-on-primary-container font-bold py-4 rounded-xl border border-[color:var(--glass-border)] shadow-lg hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   onClick={handleCreateLobby}
-                  disabled={creating}
+                  disabled={creating || !cubeReady}
                 >
                   <span className="material-symbols-outlined">lan</span>
                   {creating ? 'Creating…' : 'Create Lobby'}

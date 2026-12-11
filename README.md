@@ -98,6 +98,13 @@ profile currently needs `http://localhost:5180` added. See
 changes, including the requested `cubeID`/`cubeName` directory fields. In mock
 mode the seeded private lobbies use the passkey `friends-only`.
 
+All three setup pages resolve `GET /cube/{cubeID}` after the Cube ID stops
+changing. A green check marks a found cube, a red X marks a missing or invalid
+one, and Create Lobby stays disabled until the lookup succeeds. The resolved
+`cubeName` is included when creating the lobby. Burn Draft also takes its
+read-only cube size from the lookup's mainboard `cardCount`, then validates that
+the configured draft fits those cards.
+
 ## Current Data Boundaries
 
 - Google returns an ID token; `POST /account/login` exchanges it for the app's `Account` DTO. The account ID is stored locally and used to restore the account with `GET /account/{accountID}`.
