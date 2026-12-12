@@ -80,6 +80,19 @@ Only `/account` is auth-guarded. Other routes can still call game endpoints with
 
 The game mocks support generated games, picks, and loading states without the game backend. They are memory-only, use placeholder cards, and do not model real cube contents or balance. The classic mock implements the full seat-to-seat pass and completion lifecycle; the pyramid mock does not complete the merge-and-swap lifecycle. They are not a replacement for the account backend.
 
+### Mobile Debug Console
+
+The frontend bundles [Eruda](https://eruda.liriliri.io/) as an on-demand chunk
+for inspecting console logs, network requests, and DOM state on a phone. It is
+not loaded or shown for normal visitors.
+
+- Open any app URL with `?eruda=1` (for example
+  `https://draft.example.com/?eruda=1`) to enable it. The setting is remembered
+  in `localStorage`, so it survives reloads and in-app navigation.
+- Open `?eruda=0` to disable it and clear the remembered setting.
+- The Eruda chunk is served from the app origin, so the production CSP does not
+  need to allow a third-party CDN.
+
 ## Lobbies And Realtime
 
 The Active Lobbies browser and the three setup pages use the real lobby
