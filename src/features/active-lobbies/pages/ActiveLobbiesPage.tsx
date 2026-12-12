@@ -128,7 +128,7 @@ export function ActiveLobbiesPage({ onCreateLobby, onJoined }: ActiveLobbiesPage
                 <div className="flex flex-wrap items-center gap-sm mb-base">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/30 text-primary font-label-sm text-label-sm">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                    {isLoading ? 'Scanning…' : `${lobbies.length} RITUALS ACTIVE`}
+                    {isLoading ? 'Scanning…' : `${lobbies.length} LOBBIES OPEN`}
                   </span>
                   <DirectoryModeBadge mode={directory.mode} />
                 </div>
@@ -136,7 +136,7 @@ export function ActiveLobbiesPage({ onCreateLobby, onJoined }: ActiveLobbiesPage
                   Active Lobbies
                 </h1>
                 <p className="font-body-md text-body-md text-on-surface-variant mt-xs">
-                  Browse open draft rituals or join a private table.
+                  Browse open draft games or join a private table.
                 </p>
               </div>
               <button
@@ -178,7 +178,7 @@ export function ActiveLobbiesPage({ onCreateLobby, onJoined }: ActiveLobbiesPage
                 search_off
               </span>
               <p className="font-headline-md text-headline-md text-on-surface">
-                No matching rituals found
+                No matching games found
               </p>
               <p className="font-body-md text-body-md text-on-surface-variant mt-xs">
                 Try adjusting your search query or filters.

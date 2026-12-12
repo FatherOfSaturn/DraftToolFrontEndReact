@@ -249,7 +249,7 @@ export function BurnDraftSetupPage({ onEnterDraft }: BurnDraftSetupPageProps) {
                     />
                     <LabeledTextField
                       label={account ? 'YOUR NAME (AUTO-POPULATED)' : 'YOUR NAME'}
-                      placeholder="Chandra Nalaar"
+                      placeholder="Your name"
                       value={yourName}
                       onChange={setYourName}
                       error={errors.yourName ?? room.joinError}

@@ -51,7 +51,7 @@ export function FindGameSection({ onEnterDraft, mode = 'pyramid' }: FindGameSect
     onEnterDraft(info.gameID, name);
   }
 
-  async function handleEnterGrimoire() {
+  async function handleJoinGame() {
     if (!joinGameID.trim() || !joinName.trim()) {
       setJoinError('Game ID and your name are required.');
       return;
@@ -112,7 +112,7 @@ export function FindGameSection({ onEnterDraft, mode = 'pyramid' }: FindGameSect
           <label className="block font-label-md text-label-md text-secondary mb-2">GAME ID</label>
           <input
             className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 text-on-surface focus:outline-none input-glow transition-all font-label-md uppercase"
-            placeholder="RITUAL-XXXX-XXXX"
+            placeholder="GAME-XXXX-XXXX"
             type="text"
             value={joinGameID}
             onChange={(e) => setJoinGameID(e.target.value)}
@@ -123,7 +123,7 @@ export function FindGameSection({ onEnterDraft, mode = 'pyramid' }: FindGameSect
           <label className="block font-label-md text-label-md text-secondary mb-2">YOUR NAME</label>
           <input
             className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 text-on-surface focus:outline-none input-glow transition-all font-label-md"
-            placeholder="Master Artificer"
+            placeholder="Your name"
             type="text"
             value={joinName}
             onChange={(e) => setJoinName(e.target.value)}
@@ -151,7 +151,7 @@ export function FindGameSection({ onEnterDraft, mode = 'pyramid' }: FindGameSect
 
       <button
         className="w-full mt-lg border-2 border-secondary text-secondary font-bold py-4 rounded-xl hover:bg-secondary/10 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-        onClick={handleEnterGrimoire}
+        onClick={handleJoinGame}
         disabled={joining}
       >
         <span className="material-symbols-outlined">auto_stories</span>

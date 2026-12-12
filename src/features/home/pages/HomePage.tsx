@@ -44,7 +44,7 @@ function HeroSection() {
         <div className="inline-flex items-center gap-xs px-md py-xs rounded-full glass-panel mb-md border border-primary/30">
           <span className="material-symbols-outlined text-primary text-sm">spark</span>
           <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary">
-            Feel the Power Of My Magic
+            A Faster Way to Draft Cubes
           </span>
         </div>
         <h2 className="font-display text-display text-on-surface mb-md leading-tight">
@@ -312,21 +312,21 @@ function ArchitectSection() {
 
 const TIERS = [
   {
-    name: 'Acolyte',
+    name: 'Basic',
     price: '$0 / mo',
     labelClass: 'font-label-sm text-label-sm text-tertiary block mb-xs uppercase',
     barClass: 'h-full bg-tertiary w-1/4 group-hover:w-full transition-all duration-500',
     highlighted: false,
   },
   {
-    name: 'Mage',
+    name: 'Supporter',
     price: '$0 / mo',
     labelClass: 'font-label-sm text-label-sm text-primary block mb-xs uppercase',
     barClass: 'h-full bg-primary w-1/2 group-hover:w-full transition-all duration-500',
     highlighted: true,
   },
   {
-    name: 'Archmage',
+    name: 'Patron',
     price: '$0 / mo',
     labelClass: 'font-label-sm text-label-sm text-secondary block mb-xs uppercase',
     barClass: 'h-full bg-secondary w-3/4 group-hover:w-full transition-all duration-500',
@@ -340,7 +340,7 @@ function DonationSection() {
       <div className="max-w-4xl mx-auto glass-panel rounded-[2rem] p-xl text-center relative overflow-hidden glow-purple">
         <div className="relative z-10">
           <span className="material-symbols-outlined text-tertiary text-5xl mb-md">auto_awesome</span>
-          <h3 className="font-display text-headline-lg text-on-surface mb-md">Support the Craft</h3>
+          <h3 className="font-display text-headline-lg text-on-surface mb-md">Support the Project</h3>
           <p className="font-body-md text-on-surface-variant mb-xl max-w-xl mx-auto">
             The site is a labor of love, kept alive through the generosity of the community. Your
             contributions directly fuel the development of new features, visualizations, and

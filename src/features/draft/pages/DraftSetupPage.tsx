@@ -152,7 +152,7 @@ export function DraftSetupPage({ onEnterDraft }: DraftSetupPageProps) {
                   />
                   <LabeledTextField
                     label={account ? 'YOUR NAME (AUTO-POPULATED)' : 'YOUR NAME'}
-                    placeholder="Archmage Jace"
+                    placeholder="Your name"
                     value={yourName}
                     onChange={setYourName}
                     error={room.joinError}

@@ -43,13 +43,15 @@ export function JoinLobbyModal({
   useEffect(() => {
     // The account can finish loading after the modal mounts; fill the name
     // only while the field is still untouched.
-    if (defaultDisplayName && !nameTouchedRef.current && !displayName.trim()) {
-      setDisplayName(defaultDisplayName);
-      return;
-    }
-    if (!displayName.trim()) nameRef.current?.focus();
-    else if (isPrivate) passkeyRef.current?.focus();
-  }, [defaultDisplayName, displayName, isPrivate]);
+    if (!defaultDisplayName || nameTouchedRef.current) return;
+    setDisplayName((current) => (current.trim() ? current : defaultDisplayName));
+  }, [defaultDisplayName]);
+
+  useEffect(() => {
+    // Focus the name once when the dialog opens. Never move focus in response
+    // to displayName changing, or every keystroke jumps to the passkey field.
+    nameRef.current?.focus();
+  }, []);
 
   const canJoin =
     displayName.trim().length > 0 && (!isPrivate || passkey.trim().length > 0) && !isJoining;

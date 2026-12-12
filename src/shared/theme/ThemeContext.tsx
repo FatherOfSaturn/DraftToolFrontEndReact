@@ -16,10 +16,10 @@ export interface ThemeDefinition {
 }
 
 export const THEMES: ThemeDefinition[] = [
-  { id: 'arcane', name: 'Arcane', group: 'dark' },
-  { id: 'grimoire-night', name: 'Aetheric Grimoire Night', group: 'dark' },
-  { id: 'celestial-aetheric', name: 'Celestial Aetheric', group: 'light' },
-  { id: 'grimoire-parchment', name: 'Aetheric Grimoire Parchment', group: 'light' },
+  { id: 'arcane', name: 'Dark', group: 'dark' },
+  { id: 'grimoire-night', name: 'Midnight', group: 'dark' },
+  { id: 'celestial-aetheric', name: 'Daylight', group: 'light' },
+  { id: 'grimoire-parchment', name: 'Parchment', group: 'light' },
 ];
 
 export const DEFAULT_THEME = THEMES[0].id;

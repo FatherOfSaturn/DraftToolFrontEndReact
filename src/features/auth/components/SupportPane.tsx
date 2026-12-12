@@ -9,8 +9,8 @@ interface SupportPaneProps {
 
 const DEFAULT_AVATAR_SEEDS = ['A', 'B', 'C'];
 const SUPPORT_TIERS = [
-  { amount: '5 Crystals', label: 'Initiate Tier', icon: 'diamond', bg: 'bg-primary-container/10' },
-  { amount: '10 Crystals', label: 'Adept Tier', icon: 'compost', bg: 'bg-primary-container/20' },
+  { amount: '5 Credits', label: 'Basic Tier', icon: 'diamond', bg: 'bg-primary-container/10' },
+  { amount: '10 Credits', label: 'Supporter Tier', icon: 'compost', bg: 'bg-primary-container/20' },
 ];
 
 export function SupportPane({ supportAvatars }: SupportPaneProps) {
@@ -21,9 +21,9 @@ export function SupportPane({ supportAvatars }: SupportPaneProps) {
           <span className="inline-block px-sm py-xs bg-tertiary-container/20 text-tertiary rounded-full font-label-sm mb-sm border border-tertiary-container/30">
             PATRONS NEEDED
           </span>
-          <h2 className="font-headline-md text-headline-md text-on-surface">Support the Archives</h2>
+          <h2 className="font-headline-md text-headline-md text-on-surface">Support the Project</h2>
           <p className="text-on-surface-variant text-body-md mt-xs">
-            Help the Scribes maintain the magical stability of our digital collective.
+            Help keep the site running and support future development.
           </p>
         </div>
 
@@ -54,7 +54,7 @@ export function SupportPane({ supportAvatars }: SupportPaneProps) {
             className="group w-full p-md rounded-lg bg-surface-container-lowest border border-dashed border-outline-variant/40 hover:border-tertiary transition-all cursor-pointer flex items-center justify-center gap-sm"
           >
             <span className="material-symbols-outlined text-tertiary">volunteer_activism</span>
-            <span className="font-label-md text-on-surface">Custom Offering</span>
+            <span className="font-label-md text-on-surface">Custom Amount</span>
           </button>
         </div>
 
@@ -65,7 +65,7 @@ export function SupportPane({ supportAvatars }: SupportPaneProps) {
                 ? supportAvatars.map((avatar, index) => <SupportAvatarImage key={index} avatar={avatar} />)
                 : DEFAULT_AVATAR_SEEDS.map((seed) => <AvatarStub key={seed} seed={seed} />)}
             </div>
-            <p className="font-label-sm text-on-surface-variant">Joined by 1.2k Arcanists</p>
+            <p className="font-label-sm text-on-surface-variant">Joined by 1.2k supporters</p>
           </div>
         </div>
       </div>

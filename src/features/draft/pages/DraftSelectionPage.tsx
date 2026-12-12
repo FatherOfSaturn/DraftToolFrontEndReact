@@ -24,7 +24,7 @@ const RITUALS: RitualDefinition[] = [
     tagTextClass: 'text-primary',
     tagBorderClass: 'border-primary/30',
     description:
-      "Most Popular Draft format here. Two Players. >90% of cube seen by both players.",
+      'A two-player draft where both players see over 90% of the cube.',
     icon: 'auto_fix',
     cardBorderClass: '',
     artGradientClass: 'bg-gradient-to-br from-tertiary-container/40 via-surface-container to-primary-container/30',
@@ -37,7 +37,7 @@ const RITUALS: RitualDefinition[] = [
     tagTextClass: 'text-primary',
     tagBorderClass: 'border-primary/30',
     description:
-      'A test of legends. Draft from the most powerful legacy cards ever printed in a high-stakes competitive environment.',
+      'A 4–12 player draft using a cube and your chosen pack settings.',
     icon: 'military_tech',
     cardBorderClass: '',
     artGradientClass: 'bg-gradient-to-br from-primary-container/30 via-surface-container to-secondary-container/20',
@@ -49,7 +49,7 @@ const RITUALS: RitualDefinition[] = [
     tagTextClass: 'text-error',
     tagBorderClass: 'border-error/30',
     description:
-      'Draft a few, burn a few. Pass the rest. A rotisserie with a twist — tune your quotas and watch the cube burn.',
+      'Draft some cards, burn the rest, then pass the pack. Tune the draft and burn counts live.',
     icon: 'local_fire_department',
     cardBorderClass: '',
     artGradientClass: 'bg-gradient-to-br from-error-container/40 via-surface-container to-tertiary-container/30',
@@ -61,7 +61,7 @@ const RITUALS: RitualDefinition[] = [
     tagTextClass: 'text-secondary',
     tagBorderClass: 'border-secondary/30',
     description:
-      'Embrace the unpredictable. Open randomized packs from across time and space in a chaotic clash of sets.',
+      'Open randomized packs from multiple sets for a more unpredictable draft.',
     icon: 'cyclone',
     cardBorderClass: 'border-secondary/20',
     artGradientClass: 'bg-gradient-to-br from-secondary-container/40 via-surface-container to-primary-container/40',
@@ -74,7 +74,7 @@ const RITUALS: RitualDefinition[] = [
     tagTextClass: 'text-tertiary',
     tagBorderClass: 'border-tertiary/30',
     description:
-      'A space for creation. Forge your own destiny by drafting custom set configurations and experimental brews.',
+      'An experimental draft format with custom set configurations and deck ideas.',
     icon: 'science',
     cardBorderClass: 'border-tertiary/20',
     artGradientClass: 'bg-gradient-to-br from-tertiary-container/50 via-surface-container to-surface-container-high',
@@ -83,7 +83,7 @@ const RITUALS: RitualDefinition[] = [
 ];
 
 export interface DraftSelectionPageProps {
-  /** Called when a ritual card's "Start Draft" is clicked. */
+  /** Called when a draft format card's "Start Draft" is clicked. */
   onSelectRitual?: (ritual: RitualDefinition) => void;
   /** Called when the dashed "Request new draft type" card is clicked. Routes
    * to the support page so users can file a ticket. */
@@ -91,8 +91,8 @@ export interface DraftSelectionPageProps {
 }
 
 /**
- * Draft-mode picker ("choose your ritual") shown before Draft Setup.
- * Selecting an available ritual navigates on to the matching setup form;
+ * Draft-mode picker ("choose your draft") shown before Draft Setup.
+ * Selecting an available draft format navigates on to the matching setup form;
  * unimplemented formats have their start button disabled. The dashed
  * "Request new draft type" card routes to the support page.
  */
@@ -109,7 +109,7 @@ export function DraftSelectionPage({ onSelectRitual, onCreateNewRitual }: DraftS
           </span>
           <h2 className="font-display text-display text-on-surface mb-sm">Choose Your Draft</h2>
           <p className="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto">
-            Choose from a variety of draft formats. Each has its own quirks, and has their own fun. Some cubes do better with different draft styles. Not sure where to start? Select the pyramid draft and fill out the form
+            Choose from a variety of draft formats. Each plays differently, and some cubes work better with different styles. Not sure where to start? Select Pyramid Draft and fill out the form.
           </p>
         </section>
 

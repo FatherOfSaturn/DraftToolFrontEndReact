@@ -84,7 +84,7 @@ export function Footer() {
             <div className="relative">
               <input
                 className="w-full bg-surface-container-high border-outline-variant rounded-lg px-md py-sm focus:ring-primary focus:border-primary text-on-surface"
-                placeholder="Summoner's Email"
+                placeholder="Email address"
                 type="email"
               />
               <button className="absolute right-2 top-1/2 -translate-y-1/2 text-primary">
@@ -96,7 +96,7 @@ export function Footer() {
       </div>
       <div className="max-w-7xl mx-auto mt-xl pt-lg border-t border-outline-variant/10 flex flex-col md:flex-row justify-between items-center gap-md text-label-sm font-label-sm text-outline">
         <p>© 2024 Pyramid Draft. Not affiliated with Wizards of the Coast.</p>
-        <p>Crafted in the Blind Eternities.</p>
+        <p>Built for cube drafters.</p>
       </div>
     </footer>
   );
