@@ -121,6 +121,13 @@ one, and Create Lobby stays disabled until the lookup succeeds. The resolved
 read-only cube size from the lookup's mainboard `cardCount`, then validates that
 the configured draft fits those cards.
 
+If lobby WebSockets return `403` in production, set the backend's
+`LOBBY_WS_ALLOWED_ORIGINS` to the public origin explicitly, for example
+`LOBBY_WS_ALLOWED_ORIGINS=https://pyramiddraft.xyz`. The backend's same-origin
+fallback compares the browser `Origin` scheme/port with the HTTP connection it
+sees; behind a TLS-terminating proxy that connection is plain HTTP, so an
+explicit origin entry is required.
+
 ## Current Data Boundaries
 
 - Google returns an ID token; `POST /account/login` exchanges it for the app's `Account` DTO. The account ID is stored locally and used to restore the account with `GET /account/{accountID}`.

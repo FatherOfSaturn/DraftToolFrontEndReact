@@ -2,6 +2,7 @@ const STORAGE_KEY = 'drafttool.eruda';
 
 let initialization: Promise<void> | null = null;
 let networkLoggingInstalled = false;
+let webSocketLoggingInstalled = false;
 
 const MAX_LOG_BODY = 2000;
 
@@ -65,7 +66,13 @@ function installNetworkLogging(): void {
         }
       }
 
-      console.info(lines.join('\n'));
+      // Log HTTP failures at error level so they are visible even when the
+      // Eruda console is filtered to errors.
+      if (response.ok) {
+        console.info(lines.join('\n'));
+      } else {
+        console.error(lines.join('\n'));
+      }
       return response;
     } catch (error) {
       const elapsed = Math.round(performance.now() - started);
@@ -77,6 +84,40 @@ function installNetworkLogging(): void {
       throw error;
     }
   };
+}
+
+function installWebSocketLogging(): void {
+  if (webSocketLoggingInstalled) return;
+  webSocketLoggingInstalled = true;
+
+  const NativeWebSocket = window.WebSocket;
+
+  function DebugWebSocket(url: string | URL, protocols?: string | string[]) {
+    const socket = new NativeWebSocket(url, protocols);
+    const safeURL = redactURL(String(url));
+
+    socket.addEventListener('open', () => {
+      console.info(`[ws] open ${safeURL}`);
+    });
+    socket.addEventListener('error', () => {
+      // The browser deliberately hides the HTTP status of a failed handshake.
+      console.error(
+        `[ws] error ${safeURL}. A 403 on a lobby socket usually means the backend ` +
+          'WebSocket allowed-origins list does not include this page origin.'
+      );
+    });
+    socket.addEventListener('close', (event) => {
+      const reason = event.reason ? ` reason="${event.reason}"` : '';
+      const level = event.wasClean ? 'info' : 'error';
+      console[level](`[ws] closed ${safeURL} code=${event.code}${reason}`);
+    });
+
+    return socket;
+  }
+
+  DebugWebSocket.prototype = NativeWebSocket.prototype;
+  Object.setPrototypeOf(DebugWebSocket, NativeWebSocket);
+  window.WebSocket = DebugWebSocket as unknown as typeof WebSocket;
 }
 
 function parseFlag(value: string | null): boolean | null {
@@ -129,6 +170,7 @@ export async function initDebugConsole(search = window.location.search): Promise
   initialization = import('eruda').then(({ default: eruda }) => {
     eruda.init();
     installNetworkLogging();
+    installWebSocketLogging();
     console.info('[debug] Eruda debug console enabled. Use ?eruda=0 to disable.');
   });
 
