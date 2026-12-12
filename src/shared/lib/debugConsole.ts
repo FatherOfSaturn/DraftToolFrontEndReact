@@ -1,6 +1,83 @@
 const STORAGE_KEY = 'drafttool.eruda';
 
 let initialization: Promise<void> | null = null;
+let networkLoggingInstalled = false;
+
+const MAX_LOG_BODY = 2000;
+
+function redactURL(url: string): string {
+  return url.replace(/([?&](?:ticket|token|access_token)=)[^&]*/gi, '$1<redacted>');
+}
+
+function redactBody(text: string): string {
+  return text
+    .replace(
+      /("(?:playerToken|passkey|token|idToken|authorization)"\s*:\s*)"[^"]*"/gi,
+      '$1"<redacted>"'
+    )
+    .replace(/Bearer\s+[A-Za-z0-9._~-]+/g, 'Bearer <redacted>');
+}
+
+function trimForLog(text: string): string {
+  return text.length > MAX_LOG_BODY ? `${text.slice(0, MAX_LOG_BODY)}…` : text;
+}
+
+function readRequestBody(body: RequestInit['body']): string {
+  if (typeof body === 'string') return body;
+  if (body instanceof URLSearchParams) return body.toString();
+  return '';
+}
+
+/**
+ * Eruda already has a Network panel, but its detail view is hard to use on a
+ * small phone. Also log request/response summaries to the console so they can
+ * be read without tapping a request row. Credentials are redacted.
+ */
+function installNetworkLogging(): void {
+  if (networkLoggingInstalled) return;
+  networkLoggingInstalled = true;
+
+  const originalFetch = window.fetch.bind(window);
+  window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const request = input instanceof Request ? input : null;
+    const url = request ? request.url : input.toString();
+    const method = (init?.method ?? request?.method ?? 'GET').toUpperCase();
+    const started = performance.now();
+
+    try {
+      const response = await originalFetch(input, init);
+      const elapsed = Math.round(performance.now() - started);
+
+      const lines = [
+        `[api] ${method} ${redactURL(url)} -> ${response.status} ${response.statusText} (${elapsed} ms)`,
+      ];
+
+      const requestBody = readRequestBody(init?.body);
+      if (requestBody) {
+        lines.push(`Request: ${trimForLog(redactBody(requestBody))}`);
+      }
+
+      const contentType = response.headers.get('content-type') ?? '';
+      if (/json|text|xml|javascript/i.test(contentType)) {
+        const responseBody = await response.clone().text();
+        if (responseBody) {
+          lines.push(`Response: ${trimForLog(redactBody(responseBody))}`);
+        }
+      }
+
+      console.info(lines.join('\n'));
+      return response;
+    } catch (error) {
+      const elapsed = Math.round(performance.now() - started);
+      console.error(
+        `[api] ${method} ${redactURL(url)} failed after ${elapsed} ms: ${
+          error instanceof Error ? error.message : String(error)
+        }`
+      );
+      throw error;
+    }
+  };
+}
 
 function parseFlag(value: string | null): boolean | null {
   if (value === null) return null;
@@ -51,6 +128,8 @@ export async function initDebugConsole(search = window.location.search): Promise
 
   initialization = import('eruda').then(({ default: eruda }) => {
     eruda.init();
+    installNetworkLogging();
+    console.info('[debug] Eruda debug console enabled. Use ?eruda=0 to disable.');
   });
 
   try {

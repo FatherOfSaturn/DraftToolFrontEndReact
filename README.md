@@ -92,6 +92,9 @@ not loaded or shown for normal visitors.
 - Open `?eruda=0` to disable it and clear the remembered setting.
 - The Eruda chunk is served from the app origin, so the production CSP does not
   need to allow a third-party CDN.
+- While enabled, API `fetch` calls are also written to the console with their
+  request and response bodies (credentials redacted), so responses can be read
+  without opening the Network detail view.
 
 ## Lobbies And Realtime
 
