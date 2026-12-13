@@ -1,22 +1,42 @@
 import { ApiError } from '../../../shared/api/httpClient';
 
+/** Context for mapping a join failure to copy. */
 export interface LobbyJoinErrorContext {
   privateLobby?: boolean;
 }
 
 /**
+ * The backend returns a descriptive `{"message": "..."}` body for refused
+ * requests. `ApiError.message` embeds it, so the error text is the fallback
+ * when the caller has not parsed the JSON body separately.
+ */
+function errorBodyMessage(err: unknown): string {
+  return (err instanceof Error ? err.message : '').toLowerCase();
+}
+
+const DEFAULT_JOIN_MESSAGE = 'Could not join the lobby.';
+
+/**
  * Turns REST join failures into actionable messages. The backend returns 403
  * for a missing/incorrect private passkey, 409 for join conflicts, 404 for a
- * vanished lobby, and 429 for rate limiting.
+ * vanished lobby, and 429 for rate limiting. The backend's descriptive body is
+ * already embedded in `ApiError.message`, so no separate body argument is
+ * needed.
  */
-export function lobbyJoinErrorMessage(err: unknown, context: LobbyJoinErrorContext = {}): string {
-  if (err instanceof ApiError) {
-    const details = err.message.toLowerCase();
+export function lobbyJoinErrorMessage(
+  err: unknown,
+  context: LobbyJoinErrorContext = {}
+): string {
+  const details = errorBodyMessage(err);
 
+  if (err instanceof ApiError) {
     if (err.status === 403) {
-      return context.privateLobby
-        ? 'That passkey is incorrect. Check it with the host and try again.'
-        : 'You are not allowed to join this lobby.';
+      // A 403 is only a passkey problem when the backend says so; other 403s
+      // (for example a rejected origin or an invalidated session) are not.
+      if (details.includes('passkey') || context.privateLobby) {
+        return 'That passkey is incorrect. Check it with the host and try again.';
+      }
+      return 'You are not allowed to join this lobby.';
     }
     if (err.status === 404) {
       return 'That lobby no longer exists.';
@@ -64,14 +84,14 @@ export function lobbyJoinErrorMessage(err: unknown, context: LobbyJoinErrorConte
     return 'That lobby no longer exists.';
   }
 
-  return raw || 'Could not join the lobby.';
+  return (err instanceof Error ? err.message.trim() : '') || DEFAULT_JOIN_MESSAGE;
 }
 
-/** True when a join failure looks like a private-lobby passkey problem. */
+/**
+ * True when a join failure is specifically a passkey problem. Checks the
+ * backend message (and the error text, which already embeds it) so an unrelated
+ * forbidden response does not reveal the passkey field.
+ */
 export function isPasskeyError(err: unknown): boolean {
-  const raw = err instanceof Error ? err.message.toLowerCase() : '';
-  return (
-    (err instanceof ApiError && err.status === 403) ||
-    raw.includes('passkey')
-  );
+  return errorBodyMessage(err).includes('passkey');
 }

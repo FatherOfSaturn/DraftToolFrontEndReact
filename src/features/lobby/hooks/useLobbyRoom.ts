@@ -24,9 +24,10 @@ import {
   isAlreadyInLobbyError,
 } from '../lib/lobbyJoinGuard';
 import { isPasskeyError, lobbyJoinErrorMessage } from '../lib/lobbyErrors';
+import { fetchLobbyPreflight, type LobbyPreflightState } from '../lib/lobbyPreflight';
 
 export interface JoinLobbyPromptState {
-  /** True after the backend rejects a join with 403 (private passkey). */
+  /** True when the invite link points at a private lobby (or the join said so). */
   requiresPasskey: boolean;
   error: string | null;
 }
@@ -79,12 +80,21 @@ export function useLobbyRoom({ onEnterDraft }: UseLobbyRoomOptions) {
   const [joinError, setJoinError] = useState<string | null>(null);
   const [joinConflict, setJoinConflict] = useState(false);
   const [joinPrompt, setJoinPrompt] = useState<JoinLobbyPromptState | null>(null);
+  // The invite lookup result, tagged with the lobby code it belongs to so a
+  // stale response (or a new invite) can never decide for the wrong lobby.
+  const [preflightResult, setPreflightResult] = useState<
+    { code: string; state: LobbyPreflightState } | null
+  >(null);
   const [isJoining, setIsJoining] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const markLeftRef = useRef<() => void>(() => {});
-  const autoJoinAttemptedRef = useRef<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const joinedAttemptRef = useRef(false);
+  const joiningAttemptRef = useRef(false);
+  const preflightLobby =
+    preflightResult?.code === lobbyCode ? preflightResult.state.lobby : null;
 
   const resetLobbyState = useCallback(() => {
     clearLobbySession();
@@ -94,6 +104,9 @@ export function useLobbyRoom({ onEnterDraft }: UseLobbyRoomOptions) {
     setMyName('');
     setIsHost(false);
     setActionError(null);
+    // The next invite should get a fresh snapshot, so a lobby that filled up
+    // while the prompt was open is re-checked rather than shown as joinable.
+    setRefreshKey((key) => key + 1);
   }, []);
 
   const applyJoinResult = useCallback(
@@ -180,11 +193,18 @@ export function useLobbyRoom({ onEnterDraft }: UseLobbyRoomOptions) {
     enabled: !!lobbyCode && !!playerToken,
     onClosed: (message) => {
       markLeftRef.current();
+      // The next invite needs a fresh snapshot: this lobby is gone now.
+      joinedAttemptRef.current = false;
+      joiningAttemptRef.current = false;
+      setPreflightResult(null);
       resetLobbyState();
       showToast(message || 'Lobby closed');
     },
     onRemoved: (message) => {
       markLeftRef.current();
+      joinedAttemptRef.current = false;
+      joiningAttemptRef.current = false;
+      setPreflightResult(null);
       resetLobbyState();
       showToast(message || 'You were removed from the lobby');
     },
@@ -233,33 +253,77 @@ export function useLobbyRoom({ onEnterDraft }: UseLobbyRoomOptions) {
     });
   }, [currentLobby, mySlotIndex, playerToken, lobbyCode, account?.accountID, myName]);
 
-  // Auto-join from a shared `?lobby=CODE` link after the account settles.
-  // Anonymous visitors get the name prompt first; logged-in users attempt the
-  // join immediately and only see a prompt if a private passkey is required.
+  // Load the public lobby once for invite links. This decides whether the first
+  // prompt needs a passkey and stops dead/full lobbies before the player types a
+  // name. A failed lookup never blocks a join attempt, so a working lobby is
+  // never stuck behind a preflight quirk.
   useEffect(() => {
     const code = lobbyCode;
-    if (!code || playerToken || isLoading || joinPrompt) return;
+    if (!code || playerToken) return;
 
-    const accountID = account?.accountID ?? null;
-    const accountName = (account?.displayName || account?.email || '').trim();
-    const attemptKey = `${code}:${accountID ?? 'anonymous'}`;
-    if (autoJoinAttemptedRef.current === attemptKey) return;
-    autoJoinAttemptedRef.current = attemptKey;
+    let cancelled = false;
+    // Both the loading and resolved states are thrown away from user-visible
+    // state; the decided prompt is the single visible result.
+    fetchLobbyPreflight(code)
+      .then((state) => {
+        if (!cancelled) setPreflightResult({ code, state });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPreflightResult({
+            code,
+            state: {
+              lobby: null,
+              issue: null,
+              error: 'Could not check this lobby link.',
+            },
+          });
+        }
+      });
 
-    if (!account) {
-      setJoinPrompt({ requiresPasskey: false, error: null });
+    return () => {
+      cancelled = true;
+    };
+  }, [lobbyCode, playerToken, refreshKey]);
+
+  // The auto-join decision waits for the lookup result and then acts once.
+  useEffect(() => {
+    if (!preflightResult || preflightResult.code !== lobbyCode) return;
+    const code = lobbyCode;
+    const { state } = preflightResult;
+    if (!code || playerToken || isLoading) return;
+    if (joinedAttemptRef.current || joiningAttemptRef.current) return;
+
+    if (state.issue) {
+      joinedAttemptRef.current = true;
+      setJoinError(state.error);
+      setJoinConflict(false);
       return;
     }
 
-    void (async () => {
-      try {
-        await performJoin(code, accountName);
-      } catch (err) {
+    // A failed lookup still allows the join attempt; the join error decides.
+
+    if (!account) {
+      joinedAttemptRef.current = true;
+      setJoinPrompt({
+        requiresPasskey: state.lobby?.privateLobby === true,
+        error: null,
+      });
+      return;
+    }
+
+    const accountName = (account.displayName || account.email || '').trim();
+    joiningAttemptRef.current = true;
+
+    void performJoin(code, accountName)
+      .catch((err: unknown) => {
         const raw = err instanceof Error ? err.message : String(err);
         const conflict = isAlreadyInLobbyError(raw);
         const message = conflict
           ? ALREADY_IN_LOBBY_MESSAGE
-          : lobbyJoinErrorMessage(err, { privateLobby: isPasskeyError(err) });
+          : lobbyJoinErrorMessage(err, {
+              privateLobby: state.lobby?.privateLobby === true,
+            });
 
         setJoinError(message);
         setJoinConflict(conflict);
@@ -276,13 +340,15 @@ export function useLobbyRoom({ onEnterDraft }: UseLobbyRoomOptions) {
 
         showToast(message);
         resetLobbyState();
-      }
-    })();
+      })
+      .finally(() => {
+        joiningAttemptRef.current = false;
+      });
   }, [
+    preflightResult,
     lobbyCode,
     playerToken,
     isLoading,
-    joinPrompt,
     account,
     performJoin,
     failAlreadyInLobby,
@@ -357,9 +423,13 @@ export function useLobbyRoom({ onEnterDraft }: UseLobbyRoomOptions) {
     } catch (err) {
       const raw = err instanceof Error ? err.message : String(err);
       const conflict = isAlreadyInLobbyError(raw);
+      const passkey = isPasskeyError(err);
       const message = conflict
         ? ALREADY_IN_LOBBY_MESSAGE
-        : lobbyJoinErrorMessage(err, { privateLobby: isPasskeyError(err) });
+        : lobbyJoinErrorMessage(err, {
+            privateLobby:
+              Boolean(input.passkey?.trim()) || preflightLobby?.privateLobby === true,
+          });
 
       setJoinError(message);
       setJoinConflict(conflict);
@@ -371,7 +441,8 @@ export function useLobbyRoom({ onEnterDraft }: UseLobbyRoomOptions) {
       setJoinPrompt((previous) =>
         previous
           ? {
-              requiresPasskey: previous.requiresPasskey || isPasskeyError(err),
+              requiresPasskey:
+                previous.requiresPasskey || passkey || preflightLobby?.privateLobby === true,
               error: message,
             }
           : previous
@@ -382,9 +453,14 @@ export function useLobbyRoom({ onEnterDraft }: UseLobbyRoomOptions) {
   }
 
   function cancelJoinPrompt(): void {
+    // Back to the plain setup form: drop the invite prompt without deleting a
+    // lobby we never joined, and forget the invite so it is not re-offered.
+    joinedAttemptRef.current = true;
+    joiningAttemptRef.current = false;
     setJoinPrompt(null);
-    markLeft();
-    resetLobbyState();
+    setJoinError(null);
+    setJoinConflict(false);
+    setPreflightResult(null);
   }
 
   async function startGame(): Promise<void> {
@@ -413,6 +489,12 @@ export function useLobbyRoom({ onEnterDraft }: UseLobbyRoomOptions) {
         // The lobby may already be gone.
       }
     }
+    joinedAttemptRef.current = false;
+    joiningAttemptRef.current = false;
+    setJoinPrompt(null);
+    // Re-check the invite on an explicit exit: the lobby may have filled up or
+    // started while the prompt was open.
+    setPreflightResult(null);
     resetLobbyState();
   }
 
@@ -459,6 +541,17 @@ export function useLobbyRoom({ onEnterDraft }: UseLobbyRoomOptions) {
     joinError,
     joinConflict,
     joinPrompt,
+    /** The invite lobby could not be joined (missing/started/full). */
+    inviteBlocked: Boolean(
+      lobbyCode &&
+        !playerToken &&
+        !joinPrompt &&
+        !isJoining &&
+        !isLoading &&
+        preflightResult?.code === lobbyCode &&
+        preflightResult.state.issue !== null
+    ),
+    inviteError: preflightResult?.code === lobbyCode ? preflightResult.state.error : null,
     isJoining,
     isStarting,
     actionError,

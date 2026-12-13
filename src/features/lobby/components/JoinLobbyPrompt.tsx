@@ -2,13 +2,19 @@ import { useState } from 'react';
 
 interface JoinLobbyPromptProps {
   prefillName?: string;
-  /** True after a 403 from a private lobby; reveals the passkey field. */
+  /** True when the invite points at a private lobby; the passkey is required. */
   requiresPasskey?: boolean;
   error?: string | null;
   submitting?: boolean;
   disabled?: boolean;
   onSubmit: (input: { displayName: string; passkey?: string }) => void;
+  /**
+   * Dismisses the prompt and returns to the setup form. When `onLeave` is
+   * provided it also leaves any lobby this page joined (for example the host
+   * returning from the lobby view).
+   */
   onCancel: () => void;
+  onLeave?: () => Promise<void> | void;
 }
 
 /** Shared join dialog for setup-page invite links. */
@@ -20,6 +26,7 @@ export function JoinLobbyPrompt({
   disabled = false,
   onSubmit,
   onCancel,
+  onLeave,
 }: JoinLobbyPromptProps) {
   const [name, setName] = useState(prefillName);
   const [passkey, setPasskey] = useState('');
@@ -40,13 +47,23 @@ export function JoinLobbyPrompt({
     });
   }
 
+  function handleCancel() {
+    if (onLeave) {
+      void onLeave();
+      return;
+    }
+    onCancel();
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
       <form
         onSubmit={handleSubmit}
         className="bg-surface-container rounded-xl p-lg shadow-xl w-full max-w-sm mx-4"
       >
-        <h3 className="font-headline-md text-headline-md text-on-surface mb-sm">Join Lobby</h3>
+        <h3 className="font-headline-md text-headline-md text-on-surface mb-sm">
+          {requiresPasskey ? 'Join Private Lobby' : 'Join Lobby'}
+        </h3>
         <p className="font-body-md text-on-surface-variant mb-md">
           {requiresPasskey
             ? 'This lobby is private. Enter the passkey from the host along with your display name.'
@@ -98,7 +115,11 @@ export function JoinLobbyPrompt({
           </div>
         )}
 
-        {error && <p className="mb-md text-sm text-error">{error}</p>}
+        {error && (
+          <p className="mb-md text-sm text-error" role="alert">
+            {error}
+          </p>
+        )}
 
         <div className="flex gap-sm">
           <button
@@ -112,7 +133,7 @@ export function JoinLobbyPrompt({
           <button
             className="flex-1 border border-outline/30 text-outline hover:text-on-surface py-md rounded-xl font-label-md transition-all active:scale-95"
             type="button"
-            onClick={onCancel}
+            onClick={handleCancel}
             disabled={submitting}
           >
             Cancel

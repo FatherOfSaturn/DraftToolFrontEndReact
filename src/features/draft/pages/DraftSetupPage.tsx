@@ -7,6 +7,7 @@ import { LabeledTextField } from '../components/LabeledTextField';
 import { LobbyView } from '../../lobby/components/LobbyView';
 import { LobbyConnecting } from '../../lobby/components/LobbyConnecting';
 import { JoinLobbyPrompt } from '../../lobby/components/JoinLobbyPrompt';
+import { LobbyInviteStatus } from '../../lobby/components/LobbyInviteStatus';
 import { PrivateLobbyFields } from '../../lobby/components/PrivateLobbyFields';
 import { useLobbyRoom } from '../../lobby/hooks/useLobbyRoom';
 import { useCubeLookup } from '../hooks/useCubeLookup';
@@ -214,6 +215,13 @@ export function DraftSetupPage({ onEnterDraft }: DraftSetupPageProps) {
             </div>
           )}
 
+          {room.inviteBlocked && (
+            <LobbyInviteStatus
+              error={room.inviteError}
+              onClose={room.cancelJoinPrompt}
+            />
+          )}
+
           {room.joinPrompt && (
             <JoinLobbyPrompt
               prefillName={room.accountDisplayName}
@@ -225,6 +233,7 @@ export function DraftSetupPage({ onEnterDraft }: DraftSetupPageProps) {
                 void room.submitJoinPrompt({ displayName, passkey: submittedPasskey })
               }
               onCancel={room.cancelJoinPrompt}
+              onLeave={room.leaveLobby}
             />
           )}
 

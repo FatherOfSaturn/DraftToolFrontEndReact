@@ -114,6 +114,13 @@ profile currently needs `http://localhost:5180` added. See
 changes, including the requested `cubeID`/`cubeName` directory fields. In mock
 mode the seeded private lobbies use the passkey `friends-only`.
 
+Invite links (`/draft-setup?lobby=CODE`) look the lobby up once with
+`GET /lobby/{code}` before prompting. The public lobby payload includes
+`privateLobby`, so a private lobby asks for the name and passkey together on the
+first prompt; missing, full, or already-started lobbies are refused with the
+reason instead of asking for a name. A failed lookup never blocks the join, and
+the backend `{"message": ...}` body decides whether a 403 is a passkey problem.
+
 All three setup pages resolve `GET /cube/{cubeID}` after the Cube ID stops
 changing. A green check marks a found cube, a red X marks a missing or invalid
 one, and Create Lobby stays disabled until the lookup succeeds. The resolved
