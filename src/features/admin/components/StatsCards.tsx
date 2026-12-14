@@ -1,38 +1,50 @@
 import { useEffect, useState } from 'react';
 import { adminApi } from '../api/adminApi';
-import type { DonationStats } from '../model/adminTypes';
+import {
+  DRAFT_STAT_TYPES,
+  type DonationStats,
+  type DraftStatType,
+  type DraftStats,
+} from '../model/adminTypes';
 import type { SupportRequest } from '../../feature-requests/api/supportApi';
 
 interface StatsCardsProps {
   supportRequests: SupportRequest[];
 }
 
-interface DraftCounts {
-  pyramid: number;
-  chaos: number;
-  winston: number;
-}
+type DraftCounts = Record<DraftStatType, DraftStats>;
 
 export function StatsCards({ supportRequests }: StatsCardsProps) {
   const [donations, setDonations] = useState<DonationStats | null>(null);
   const [drafts, setDrafts] = useState<DraftCounts | null>(null);
+  const [accountCount, setAccountCount] = useState<number | null>(null);
+  const [statsError, setStatsError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      adminApi.getDonationStats(),
-      adminApi.getDraftTypeCount('pyramid'),
-      adminApi.getDraftTypeCount('chaos'),
-      adminApi.getDraftTypeCount('winston'),
-    ])
-      .then(([d, py, ch, wi]) => {
-        if (!cancelled) {
-          setDonations(d);
-          setDrafts({ pyramid: py, chaos: ch, winston: wi });
-        }
-      })
-      .catch(() => {});
-    return () => { cancelled = true; };
+
+    function handleFailure(error: unknown) {
+      if (cancelled) return;
+      setStatsError(error instanceof Error ? error.message : 'Could not load admin stats.');
+    }
+
+    // Each card loads independently so one failing endpoint (for example a
+    // feature that is not deployed yet) does not blank the others.
+    void adminApi.getDonationStats().then((stats) => !cancelled && setDonations(stats), handleFailure);
+    void adminApi.getAccountCount().then((count) => !cancelled && setAccountCount(count), handleFailure);
+
+    void Promise.all(
+      DRAFT_STAT_TYPES.map((draftType) => adminApi.getDraftStats(draftType))
+    ).then(
+      ([pyramid, classic, burn]) => {
+        if (!cancelled) setDrafts({ pyramid, classic, burn });
+      },
+      handleFailure
+    );
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const bugTotal = supportRequests.filter((r) => r.type === 'bug_fix').length;
@@ -48,65 +60,102 @@ export function StatsCards({ supportRequests }: StatsCardsProps) {
     deleted: supportRequests.filter((r) => r.status === 'deleted').length,
   };
 
+  const totalGames = drafts
+    ? DRAFT_STAT_TYPES.reduce((sum, type) => sum + drafts[type].totalGames, 0)
+    : null;
+  const completedGames = drafts
+    ? DRAFT_STAT_TYPES.reduce((sum, type) => sum + drafts[type].gamesCompleted, 0)
+    : null;
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-md">
-      {/* Donation Overview */}
-      <div className="bg-surface-container-low p-md rounded-2xl flex flex-col gap-sm border border-outline-variant/10">
-        <div className="flex items-center gap-sm">
-          <span className="material-symbols-outlined text-tertiary">payments</span>
-          <h3 className="font-label-sm text-outline uppercase tracking-widest">Donation Overview</h3>
-        </div>
-        <div className="grid grid-cols-2 gap-md mt-xs">
-          <div className="flex flex-col">
-            <span className="font-display text-on-surface text-2xl">${donations?.totalDonated.toLocaleString() ?? '—'}</span>
-            <span className="font-label-sm text-outline">Total Donated</span>
+    <div className="flex flex-col gap-sm">
+      {statsError && (
+        <p className="text-sm text-error" role="alert">
+          Some admin stats could not be loaded: {statsError}
+        </p>
+      )}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md">
+        {/* Donation Overview */}
+        <div className="bg-surface-container-low p-md rounded-2xl flex flex-col gap-sm border border-outline-variant/10">
+          <div className="flex items-center gap-sm">
+            <span className="material-symbols-outlined text-tertiary">payments</span>
+            <h3 className="font-label-sm text-outline uppercase tracking-widest">Donation Overview</h3>
           </div>
-          <div className="flex flex-col">
-            <span className="font-display text-secondary text-2xl">${donations?.currentMonthly.toLocaleString() ?? '—'}</span>
-            <span className="font-label-sm text-outline">Current Monthly</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Support Overview */}
-      <div className="bg-surface-container-low p-md rounded-2xl flex flex-col gap-sm border border-outline-variant/10">
-        <div className="flex items-center gap-sm">
-          <span className="material-symbols-outlined text-primary">forum</span>
-          <h3 className="font-label-sm text-outline uppercase tracking-widest">Support Overview</h3>
-        </div>
-        <div className="grid grid-cols-2 gap-md mt-xs">
-          <SupportMiniBar label="Bugs" fixed={bugFixed} total={bugTotal} color="error" />
-          <SupportMiniBar label="Features" fixed={featFixed} total={featTotal} color="primary" />
-        </div>
-        <div className="mt-sm pt-sm border-t border-outline-variant/10 grid grid-cols-5 gap-xs">
-          <StatusCount label="Open" count={statusCounts.new} color="text-on-surface" />
-          <StatusCount label="In Prog" count={statusCounts.in_progress} color="text-primary" />
-          <StatusCount label="Blocked" count={statusCounts.blocked} color="text-error" />
-          <StatusCount label="Resolved" count={statusCounts.completed} color="text-secondary" />
-          <StatusCount label="Deleted" count={statusCounts.deleted} color="text-outline" />
-        </div>
-      </div>
-
-      {/* Draft Types Completed */}
-      <div className="bg-surface-container-low p-md rounded-2xl border border-outline-variant/10 flex flex-col justify-between">
-        <div className="flex items-center gap-sm mb-md">
-          <span className="material-symbols-outlined text-secondary">analytics</span>
-          <h3 className="font-label-sm text-outline uppercase tracking-widest">Draft Types Completed</h3>
-        </div>
-        <div className="flex items-center gap-md">
-          <div className="relative w-32 h-32 flex-shrink-0">
-            <DonutChart counts={drafts} />
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-[10px] text-outline uppercase tracking-tighter leading-none">Total</span>
-              <span className="font-headline-md text-primary text-sm">
-                {drafts ? `${drafts.pyramid + drafts.chaos + drafts.winston}` : '—'}
+          <div className="grid grid-cols-2 gap-md mt-xs">
+            <div className="flex flex-col">
+              <span className="font-display text-on-surface text-2xl">
+                ${donations?.totalDonated.toLocaleString() ?? '—'}
               </span>
+              <span className="font-label-sm text-outline">Total Donated</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="font-display text-secondary text-2xl">
+                ${donations?.monthlyDonations.toLocaleString() ?? '—'}
+              </span>
+              <span className="font-label-sm text-outline">This Month</span>
             </div>
           </div>
-          <div className="flex flex-col gap-xs flex-1">
-            <FormatLegend label="Pyramid" count={drafts?.pyramid} color="bg-primary" />
-            <FormatLegend label="Chaos" count={drafts?.chaos} color="bg-secondary" />
-            <FormatLegend label="Winston" count={drafts?.winston} color="bg-tertiary" />
+        </div>
+
+        {/* Accounts */}
+        <div className="bg-surface-container-low p-md rounded-2xl flex flex-col gap-sm border border-outline-variant/10">
+          <div className="flex items-center gap-sm">
+            <span className="material-symbols-outlined text-primary">group</span>
+            <h3 className="font-label-sm text-outline uppercase tracking-widest">Accounts</h3>
+          </div>
+          <div className="flex flex-col mt-xs">
+            <span className="font-display text-on-surface text-2xl">
+              {accountCount != null ? accountCount.toLocaleString() : '—'}
+            </span>
+            <span className="font-label-sm text-outline">Total Accounts Created</span>
+          </div>
+        </div>
+
+        {/* Support Overview */}
+        <div className="bg-surface-container-low p-md rounded-2xl flex flex-col gap-sm border border-outline-variant/10">
+          <div className="flex items-center gap-sm">
+            <span className="material-symbols-outlined text-primary">forum</span>
+            <h3 className="font-label-sm text-outline uppercase tracking-widest">Support Overview</h3>
+          </div>
+          <div className="grid grid-cols-2 gap-md mt-xs">
+            <SupportMiniBar label="Bugs" fixed={bugFixed} total={bugTotal} color="error" />
+            <SupportMiniBar label="Features" fixed={featFixed} total={featTotal} color="primary" />
+          </div>
+          <div className="mt-sm pt-sm border-t border-outline-variant/10 grid grid-cols-5 gap-xs">
+            <StatusCount label="Open" count={statusCounts.new} color="text-on-surface" />
+            <StatusCount label="In Prog" count={statusCounts.in_progress} color="text-primary" />
+            <StatusCount label="Blocked" count={statusCounts.blocked} color="text-error" />
+            <StatusCount label="Resolved" count={statusCounts.completed} color="text-secondary" />
+            <StatusCount label="Deleted" count={statusCounts.deleted} color="text-outline" />
+          </div>
+        </div>
+
+        {/* Draft Types */}
+        <div className="bg-surface-container-low p-md rounded-2xl border border-outline-variant/10 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-sm mb-md">
+            <div className="flex items-center gap-sm">
+              <span className="material-symbols-outlined text-secondary">analytics</span>
+              <h3 className="font-label-sm text-outline uppercase tracking-widest">Draft Types</h3>
+            </div>
+            <span className="font-label-sm text-outline">
+              {drafts ? `${completedGames?.toLocaleString()} / ${totalGames?.toLocaleString()} done` : '—'}
+            </span>
+          </div>
+          <div className="flex items-center gap-md">
+            <div className="relative w-28 h-28 flex-shrink-0">
+              <DonutChart counts={drafts} />
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-[10px] text-outline uppercase tracking-tighter leading-none">Games</span>
+                <span className="font-headline-md text-primary text-sm">
+                  {totalGames != null ? totalGames.toLocaleString() : '—'}
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-col gap-xs flex-1">
+              <FormatLegend label="Pyramid" stats={drafts?.pyramid} color="bg-primary" />
+              <FormatLegend label="Classic" stats={drafts?.classic} color="bg-secondary" />
+              <FormatLegend label="Burn" stats={drafts?.burn} color="bg-tertiary" />
+            </div>
           </div>
         </div>
       </div>
@@ -144,56 +193,67 @@ function StatusCount({ label, count, color }: { label: string; count: number; co
   );
 }
 
-function FormatLegend({ label, count, color }: { label: string; count?: number; color: string }) {
+function FormatLegend({
+  label,
+  stats,
+  color,
+}: {
+  label: string;
+  stats?: DraftStats;
+  color: string;
+}) {
   return (
-    <div className="flex items-center gap-xs">
-      <span className={`w-2 h-2 rounded-full ${color}`} />
-      <span className="text-[10px] text-on-surface uppercase tracking-widest">
-        {label} ({count != null ? count.toLocaleString() : '—'})
+    <div className="flex flex-col gap-0.5">
+      <div className="flex items-center gap-xs">
+        <span className={`w-2 h-2 rounded-full ${color}`} />
+        <span className="text-[10px] text-on-surface uppercase tracking-widest">
+          {label} ({stats ? stats.totalGames.toLocaleString() : '—'})
+        </span>
+      </div>
+      <span className="pl-3 text-[10px] text-outline">
+        {stats ? `${stats.gamesCompleted.toLocaleString()} completed` : '—'}
       </span>
     </div>
   );
 }
 
 function DonutChart({ counts }: { counts: DraftCounts | null }) {
-  if (!counts) {
-    return (
-      <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-        <circle cx="18" cy="18" fill="transparent" r="15.915" stroke="var(--color-surface-container-highest)" strokeWidth="4" />
-      </svg>
-    );
-  }
-  const total = counts.pyramid + counts.chaos + counts.winston;
-  if (total === 0) {
-    return (
-      <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-        <circle cx="18" cy="18" fill="transparent" r="15.915" stroke="var(--color-surface-container-highest)" strokeWidth="4" />
-      </svg>
-    );
-  }
-  const segments = [
-    { pct: (counts.pyramid / total) * 100, color: 'var(--color-primary)' },
-    { pct: (counts.chaos / total) * 100, color: 'var(--color-secondary)' },
-    { pct: (counts.winston / total) * 100, color: 'var(--color-tertiary)' },
-  ];
-  let offset = 0;
+  const segments = counts
+    ? [
+        { value: counts.pyramid.totalGames, color: 'var(--color-primary)' },
+        { value: counts.classic.totalGames, color: 'var(--color-secondary)' },
+        { value: counts.burn.totalGames, color: 'var(--color-tertiary)' },
+      ]
+    : [];
+
+  const total = segments.reduce((sum, segment) => sum + segment.value, 0);
+
   return (
     <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
       <circle cx="18" cy="18" fill="transparent" r="15.915" stroke="var(--color-surface-container-highest)" strokeWidth="4" />
-      {segments.map((seg, i) => {
-        const dash = `${seg.pct} ${100 - seg.pct}`;
-        const o = -offset;
-        offset += seg.pct;
-        return (
-          <circle
-            key={i}
-            cx="18" cy="18" fill="transparent"
-            r="15.915" stroke={seg.color}
-            strokeDasharray={dash} strokeDashoffset={o}
-            strokeWidth="4"
-          />
-        );
-      })}
+      {total > 0 &&
+        (() => {
+          let offset = 0;
+          return segments.map((segment, index) => {
+            const pct = (segment.value / total) * 100;
+            const dash = `${pct} ${100 - pct}`;
+            const dashOffset = -offset;
+            offset += pct;
+            return (
+              <circle
+                key={index}
+                cx="18"
+                cy="18"
+                fill="transparent"
+                r="15.915"
+                stroke={segment.color}
+                strokeDasharray={dash}
+                strokeDashoffset={dashOffset}
+                strokeWidth="4"
+              />
+            );
+          });
+        })()}
     </svg>
   );
 }

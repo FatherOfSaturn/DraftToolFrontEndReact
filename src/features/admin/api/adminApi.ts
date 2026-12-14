@@ -1,6 +1,6 @@
 import { requestJson, requestVoid } from '../../../shared/api/httpClient';
 import { supportApi } from '../../feature-requests/api/supportApi';
-import type { AdminCheck, DonationStats } from '../model/adminTypes';
+import type { AdminCheck, DonationStats, DraftStats } from '../model/adminTypes';
 import type { Account, Deck, GameHistoryEntry } from '../../account/model/accountTypes';
 
 export { supportApi };
@@ -18,9 +18,17 @@ export const adminApi = {
     return requestJson<DonationStats>('/admin/stats/donations');
   },
 
-  /** GET /admin/stats/drafts/{draftType} — identity from the caller's JWT. */
-  getDraftTypeCount(draftType: string): Promise<number> {
-    return requestJson<number>(`/admin/stats/drafts/${segment(draftType)}`);
+  /** GET /admin/stats/accounts — total number of accounts created. */
+  getAccountCount(): Promise<number> {
+    return requestJson<number>('/admin/stats/accounts');
+  },
+
+  /**
+   * GET /admin/stats/drafts/{draftType} — total and completed games for one
+   * draft type. `draftType` is case-insensitive on the backend.
+   */
+  getDraftStats(draftType: string): Promise<DraftStats> {
+    return requestJson<DraftStats>(`/admin/stats/drafts/${segment(draftType)}`);
   },
 
   // Cross-account admin lookup. Identity comes from the caller's JWT; the
