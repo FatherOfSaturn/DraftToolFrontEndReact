@@ -175,7 +175,7 @@ export function ClassicDraftSetupPage({ onEnterDraft }: ClassicDraftSetupPagePro
                       error={passkeyError}
                       disabled={creating}
                     />
-                    <div className="grid grid-cols-3 gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                       <StepperInput
                         label="PLAYERS"
                         value={numberOfPlayers}
@@ -184,14 +184,14 @@ export function ClassicDraftSetupPage({ onEnterDraft }: ClassicDraftSetupPagePro
                         onChange={setNumberOfPlayers}
                       />
                       <StepperInput
-                        label="PACKS PER PLAYER"
+                        label="PACKS / PLAYER"
                         value={packsPerPlayer}
                         min={1}
                         max={20}
                         onChange={setPacksPerPlayer}
                       />
                       <StepperInput
-                        label="CARDS PER PACK"
+                        label="CARDS / PACK"
                         value={cardsPerPack}
                         min={5}
                         max={30}
@@ -263,7 +263,7 @@ function StepperInput({ label, value, min, max, onChange }: StepperInputProps) {
       <span className="font-label-sm text-outline">{label}</span>
       <div className="flex items-center bg-surface-container-lowest rounded-lg overflow-hidden border border-outline/20">
         <button
-          className="px-2 py-1 hover:bg-surface-container-high text-on-surface transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+          className="shrink-0 px-2 py-1 hover:bg-surface-container-high text-on-surface transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           onClick={() => onChange(Math.max(min, value - 1))}
           disabled={value <= min}
           type="button"
@@ -271,13 +271,13 @@ function StepperInput({ label, value, min, max, onChange }: StepperInputProps) {
           <span className="material-symbols-outlined text-[18px]">remove</span>
         </button>
         <input
-          className="w-full bg-transparent text-center font-display text-[18px] text-on-surface border-none focus:ring-0"
+          className="w-full min-w-0 bg-transparent text-center font-display text-[18px] text-on-surface border-none focus:ring-0"
           readOnly
           type="number"
           value={value}
         />
         <button
-          className="px-2 py-1 hover:bg-surface-container-high text-on-surface transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+          className="shrink-0 px-2 py-1 hover:bg-surface-container-high text-on-surface transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           onClick={() => onChange(Math.min(max, value + 1))}
           disabled={value >= max}
           type="button"
