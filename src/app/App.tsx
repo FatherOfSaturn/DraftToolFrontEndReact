@@ -20,6 +20,8 @@ import { ActiveLobbiesPage } from '../features/active-lobbies/pages/ActiveLobbie
 import { AppErrorBoundary } from '../shared/components/AppErrorBoundary';
 import { lobbySetupUrl } from '../features/lobby/lib/lobbyRoutes';
 import { HomePage } from '../features/home/pages/HomePage';
+import { DonatePage } from '../features/donations/pages/DonatePage';
+import { DonationThanksPage } from '../features/donations/pages/DonationThanksPage';
 import { MulliganSimulatorPage } from '../features/mulligan-simulator/pages/MulliganSimulatorPage';
 import { ScrollToTop } from '../shared/components/ScrollToTop';
 import { ToastProvider } from '../shared/components/Toast';
@@ -38,6 +40,8 @@ import { ThemeProvider } from '../shared/theme/ThemeContext';
  *   /burn-draft/:gameID/:playerName      BurnDraftPage (the burn draft board), via BurnDraftRouteWrapper
  *   /deckbuilder/:gameID?/:playerName?   DeckBuilderPage (params optional — see its own docs)
  *   /account                       AccountPage
+ *   /donate                        DonatePage (also the Stripe cancel URL target)
+ *   /donate/thanks                 DonationThanksPage (Stripe success redirect, ?session_id=...)
  *   /mulligan-simulator            MulliganSimulatorPage
  *   /login                         LoginPage
  *   *                              redirects to /
@@ -79,6 +83,8 @@ export function App() {
                   )
                 }
               />
+              <Route path="/donate" element={<DonatePage />} />
+              <Route path="/donate/thanks" element={<DonationThanksPage />} />
               <Route path="/mulligan-simulator" element={<MulliganSimulatorPage />} />
               <Route path="/feature-requests" element={<FeatureRequestPage />} />
               <Route

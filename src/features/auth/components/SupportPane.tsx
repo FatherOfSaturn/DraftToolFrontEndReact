@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router-dom';
+
 export interface SupportAvatar {
   src: string;
   alt: string;
@@ -9,11 +11,13 @@ interface SupportPaneProps {
 
 const DEFAULT_AVATAR_SEEDS = ['A', 'B', 'C'];
 const SUPPORT_TIERS = [
-  { amount: '5 Credits', label: 'Basic Tier', icon: 'diamond', bg: 'bg-primary-container/10' },
-  { amount: '10 Credits', label: 'Supporter Tier', icon: 'compost', bg: 'bg-primary-container/20' },
+  { amount: '5 Credits', label: 'Basic Tier', icon: 'diamond', bg: 'bg-primary-container/10', presetCents: 500 },
+  { amount: '10 Credits', label: 'Supporter Tier', icon: 'compost', bg: 'bg-primary-container/20', presetCents: 1000 },
 ];
 
 export function SupportPane({ supportAvatars }: SupportPaneProps) {
+  const navigate = useNavigate();
+
   return (
     <section className="lg:col-span-5 flex flex-col gap-md">
       <div className="glass-panel p-lg rounded-xl flex flex-col h-full">
@@ -32,6 +36,7 @@ export function SupportPane({ supportAvatars }: SupportPaneProps) {
             <button
               key={tier.amount}
               type="button"
+              onClick={() => navigate(`/donate?preset=${tier.presetCents}`)}
               className="group w-full p-md rounded-lg bg-surface-container-low border border-outline-variant/20 hover:border-primary/50 transition-all cursor-pointer flex items-center justify-between"
             >
               <div className="flex items-center gap-md">
@@ -51,6 +56,7 @@ export function SupportPane({ supportAvatars }: SupportPaneProps) {
 
           <button
             type="button"
+            onClick={() => navigate('/donate')}
             className="group w-full p-md rounded-lg bg-surface-container-lowest border border-dashed border-outline-variant/40 hover:border-tertiary transition-all cursor-pointer flex items-center justify-center gap-sm"
           >
             <span className="material-symbols-outlined text-tertiary">volunteer_activism</span>

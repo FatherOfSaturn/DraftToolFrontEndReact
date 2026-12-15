@@ -6,10 +6,9 @@ import { FAVORITE_CUBES } from '../../../shared/lib/favoriteCubes';
 import creatorPortrait from '../../../shared/assets/CreatorPortrait.png';
 
 /**
- * Marketing/landing page. Sign In, Donate, newsletter signup, and the
- * footer's social/scroll links are intentionally inert placeholders —
- * there's no backend support for any of them yet. The only real
- * navigation on this page is into /draft-selection.
+ * Marketing/landing page. Newsletter signup and the footer's social/scroll
+ * links are intentionally inert placeholders — there's no backend support
+ * for them yet. Donation tiers link to /donate.
  */
 export function HomePage() {
   const { hash } = useLocation();
@@ -350,6 +349,7 @@ function DonationSection() {
             {TIERS.map((tier) => (
               <button
                 key={tier.name}
+                type="button"
                 className={
                   tier.highlighted
                     ? 'p-md rounded-xl bg-primary-container/20 border border-primary/50 hover:bg-primary-container/30 transition-all group relative'
@@ -371,9 +371,12 @@ function DonationSection() {
               </button>
             ))}
           </div>
-          <button className="px-xl py-md bg-tertiary text-on-tertiary font-headline-md rounded-xl hover:shadow-[0_0_30px_var(--glow-tertiary-soft)] transition-all">
+          <Link
+            to="/donate"
+            className="inline-block px-xl py-md bg-tertiary text-on-tertiary font-headline-md rounded-xl hover:shadow-[0_0_30px_var(--glow-tertiary-soft)] transition-all"
+          >
             Donate via Stripe
-          </button>
+          </Link>
         </div>
       </div>
     </section>
