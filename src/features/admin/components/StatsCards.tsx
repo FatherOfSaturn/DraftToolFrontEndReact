@@ -7,6 +7,7 @@ import {
   type DraftStats,
 } from '../model/adminTypes';
 import type { SupportRequest } from '../../feature-requests/api/supportApi';
+import { donationAmounts, formatStat } from './statsFormat';
 
 interface StatsCardsProps {
   supportRequests: SupportRequest[];
@@ -47,6 +48,8 @@ export function StatsCards({ supportRequests }: StatsCardsProps) {
     };
   }, []);
 
+  const amounts = donationAmounts(donations);
+
   const bugTotal = supportRequests.filter((r) => r.type === 'bug_fix').length;
   const bugFixed = supportRequests.filter((r) => r.type === 'bug_fix' && r.status === 'completed').length;
   const featTotal = supportRequests.filter((r) => r.type === 'new_feature').length;
@@ -61,10 +64,10 @@ export function StatsCards({ supportRequests }: StatsCardsProps) {
   };
 
   const totalGames = drafts
-    ? DRAFT_STAT_TYPES.reduce((sum, type) => sum + drafts[type].totalGames, 0)
+    ? DRAFT_STAT_TYPES.reduce((sum, type) => sum + (drafts[type]?.totalGames ?? 0), 0)
     : null;
   const completedGames = drafts
-    ? DRAFT_STAT_TYPES.reduce((sum, type) => sum + drafts[type].gamesCompleted, 0)
+    ? DRAFT_STAT_TYPES.reduce((sum, type) => sum + (drafts[type]?.gamesCompleted ?? 0), 0)
     : null;
 
   return (
@@ -84,13 +87,13 @@ export function StatsCards({ supportRequests }: StatsCardsProps) {
           <div className="grid grid-cols-2 gap-md mt-xs">
             <div className="flex flex-col">
               <span className="font-display text-on-surface text-2xl">
-                ${donations?.totalDonated.toLocaleString() ?? '—'}
+                ${formatStat(amounts.total)}
               </span>
               <span className="font-label-sm text-outline">Total Donated</span>
             </div>
             <div className="flex flex-col">
               <span className="font-display text-secondary text-2xl">
-                ${donations?.monthlyDonations.toLocaleString() ?? '—'}
+                ${formatStat(amounts.monthly)}
               </span>
               <span className="font-label-sm text-outline">This Month</span>
             </div>
@@ -105,7 +108,7 @@ export function StatsCards({ supportRequests }: StatsCardsProps) {
           </div>
           <div className="flex flex-col mt-xs">
             <span className="font-display text-on-surface text-2xl">
-              {accountCount != null ? accountCount.toLocaleString() : '—'}
+              {formatStat(accountCount)}
             </span>
             <span className="font-label-sm text-outline">Total Accounts Created</span>
           </div>
@@ -138,7 +141,7 @@ export function StatsCards({ supportRequests }: StatsCardsProps) {
               <h3 className="font-label-sm text-outline uppercase tracking-widest">Draft Types</h3>
             </div>
             <span className="font-label-sm text-outline">
-              {drafts ? `${completedGames?.toLocaleString()} / ${totalGames?.toLocaleString()} done` : '—'}
+              {drafts ? `${formatStat(completedGames)} / ${formatStat(totalGames)} done` : '—'}
             </span>
           </div>
           <div className="flex items-center gap-md">
@@ -147,7 +150,7 @@ export function StatsCards({ supportRequests }: StatsCardsProps) {
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="text-[10px] text-outline uppercase tracking-tighter leading-none">Games</span>
                 <span className="font-headline-md text-primary text-sm">
-                  {totalGames != null ? totalGames.toLocaleString() : '—'}
+                  {formatStat(totalGames)}
                 </span>
               </div>
             </div>
@@ -207,11 +210,11 @@ function FormatLegend({
       <div className="flex items-center gap-xs">
         <span className={`w-2 h-2 rounded-full ${color}`} />
         <span className="text-[10px] text-on-surface uppercase tracking-widest">
-          {label} ({stats ? stats.totalGames.toLocaleString() : '—'})
+          {label} ({formatStat(stats?.totalGames)})
         </span>
       </div>
       <span className="pl-3 text-[10px] text-outline">
-        {stats ? `${stats.gamesCompleted.toLocaleString()} completed` : '—'}
+        {stats ? `${formatStat(stats.gamesCompleted)} completed` : '—'}
       </span>
     </div>
   );
@@ -220,9 +223,9 @@ function FormatLegend({
 function DonutChart({ counts }: { counts: DraftCounts | null }) {
   const segments = counts
     ? [
-        { value: counts.pyramid.totalGames, color: 'var(--color-primary)' },
-        { value: counts.classic.totalGames, color: 'var(--color-secondary)' },
-        { value: counts.burn.totalGames, color: 'var(--color-tertiary)' },
+        { value: counts.pyramid?.totalGames ?? 0, color: 'var(--color-primary)' },
+        { value: counts.classic?.totalGames ?? 0, color: 'var(--color-secondary)' },
+        { value: counts.burn?.totalGames ?? 0, color: 'var(--color-tertiary)' },
       ]
     : [];
 

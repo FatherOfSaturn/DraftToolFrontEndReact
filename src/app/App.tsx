@@ -17,6 +17,7 @@ import type { RitualDefinition } from '../features/draft/pages/DraftSelectionPag
 import { FeatureRequestPage } from '../features/feature-requests/pages/FeatureRequestPage';
 import { AdminPage } from '../features/admin/pages/AdminPage';
 import { ActiveLobbiesPage } from '../features/active-lobbies/pages/ActiveLobbiesPage';
+import { AppErrorBoundary } from '../shared/components/AppErrorBoundary';
 import { lobbySetupUrl } from '../features/lobby/lib/lobbyRoutes';
 import { HomePage } from '../features/home/pages/HomePage';
 import { MulliganSimulatorPage } from '../features/mulligan-simulator/pages/MulliganSimulatorPage';
@@ -54,6 +55,7 @@ export function App() {
           <BrowserRouter>
             <ScrollToTop />
           <ToastProvider>
+            <AppErrorBoundary>
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/draft-selection" element={<DraftSelectionRoute />} />
@@ -94,6 +96,7 @@ export function App() {
               <Route path="/login" element={<LoginPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </AppErrorBoundary>
           </ToastProvider>
         </BrowserRouter>
       </AuthProvider>

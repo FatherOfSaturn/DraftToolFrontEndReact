@@ -4,6 +4,26 @@ export type SupportType = 'new_feature' | 'bug_fix' | 'misc_support';
 
 export type SupportStatus = 'new' | 'in_progress' | 'blocked' | 'completed' | 'deleted';
 
+export const SUPPORT_STATUSES: readonly SupportStatus[] = [
+  'new',
+  'in_progress',
+  'blocked',
+  'completed',
+  'deleted',
+];
+
+export const SUPPORT_TYPES: readonly SupportType[] = ['new_feature', 'bug_fix', 'misc_support'];
+
+/**
+ * Backend enums are serialized by name (NEW, IN_PROGRESS, ...). Map them to the
+ * lowercase values this client uses, defaulting instead of keeping an unknown
+ * value that would later index a lookup table to undefined.
+ */
+function normalizeEnum<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
+  const normalized = String(value ?? '').toLowerCase();
+  return (allowed as readonly string[]).includes(normalized) ? (normalized as T) : fallback;
+}
+
 export interface CreateSupportRequest {
   title: string;
   description: string;
@@ -68,9 +88,9 @@ export type PublicSupportRequest = Omit<SupportRequest, 'contactEmail' | 'accoun
 export function normalizeSupportRequest(req: SupportRequest): SupportRequest {
   return {
     ...req,
-    status: req.status.toLowerCase() as SupportStatus,
-    type: req.type.toLowerCase() as SupportType,
-    priority: req.priority.toLowerCase(),
+    status: normalizeEnum(req.status, SUPPORT_STATUSES, 'new'),
+    type: normalizeEnum(req.type, SUPPORT_TYPES, 'misc_support'),
+    priority: String(req.priority ?? '').toLowerCase() || 'medium',
   };
 }
 
