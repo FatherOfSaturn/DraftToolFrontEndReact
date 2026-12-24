@@ -83,7 +83,7 @@ export function SupportTicketsTable({ requests, onDelete, onStatusChange }: Supp
         <div className="flex items-center bg-surface-container-lowest px-md py-sm rounded-xl border border-outline-variant/30 w-full sm:w-96 shadow-inner">
           <span className="material-symbols-outlined text-primary mr-sm">search</span>
           <input
-            className="bg-transparent border-none focus:ring-0 text-sm w-full text-on-surface placeholder-outline font-body-md"
+            className="bg-transparent border-none focus:ring-0 text-sm w-full text-on-surface placeholder:text-outline font-body-md"
             placeholder="Search title or description…"
             type="text"
             value={search}
@@ -95,7 +95,7 @@ export function SupportTicketsTable({ requests, onDelete, onStatusChange }: Supp
       {/* Filters */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-md p-md bg-surface-container-high/30 rounded-xl border border-outline-variant/10">
         <select
-          className="bg-surface-container-lowest border border-outline-variant/30 rounded-lg px-sm py-1.5 text-xs text-on-surface-variant focus:ring-1 focus:ring-primary outline-none"
+          className="bg-surface-container-lowest border border-outline-variant/30 rounded-lg px-sm py-1.5 text-xs text-on-surface-variant focus:ring-1 focus:ring-primary outline-hidden"
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
         >
@@ -105,7 +105,7 @@ export function SupportTicketsTable({ requests, onDelete, onStatusChange }: Supp
           <option value="misc_support">Feedback</option>
         </select>
         <select
-          className="bg-surface-container-lowest border border-outline-variant/30 rounded-lg px-sm py-1.5 text-xs text-on-surface-variant focus:ring-1 focus:ring-primary outline-none"
+          className="bg-surface-container-lowest border border-outline-variant/30 rounded-lg px-sm py-1.5 text-xs text-on-surface-variant focus:ring-1 focus:ring-primary outline-hidden"
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value)}
         >
@@ -116,7 +116,7 @@ export function SupportTicketsTable({ requests, onDelete, onStatusChange }: Supp
           <option value="low">Low</option>
         </select>
         <select
-          className="bg-surface-container-lowest border border-outline-variant/30 rounded-lg px-sm py-1.5 text-xs text-on-surface-variant focus:ring-1 focus:ring-primary outline-none"
+          className="bg-surface-container-lowest border border-outline-variant/30 rounded-lg px-sm py-1.5 text-xs text-on-surface-variant focus:ring-1 focus:ring-primary outline-hidden"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
         >
@@ -128,7 +128,7 @@ export function SupportTicketsTable({ requests, onDelete, onStatusChange }: Supp
           <option value="deleted">Deleted</option>
         </select>
         <input
-          className="bg-surface-container-lowest border border-outline-variant/30 rounded-lg px-sm py-1.5 text-xs text-on-surface-variant focus:ring-1 focus:ring-primary outline-none"
+          className="bg-surface-container-lowest border border-outline-variant/30 rounded-lg px-sm py-1.5 text-xs text-on-surface-variant focus:ring-1 focus:ring-primary outline-hidden"
           type="date"
           value={dateFilter}
           onChange={(e) => setDateFilter(e.target.value)}
@@ -170,7 +170,7 @@ export function SupportTicketsTable({ requests, onDelete, onStatusChange }: Supp
                 </td>
                 <td className="p-md border-b border-outline-variant/5">
                   <select
-                    className={`bg-surface-container-lowest border border-outline-variant/30 rounded-lg px-sm py-1 text-xs focus:ring-1 focus:ring-primary outline-none disabled:opacity-50 disabled:cursor-wait ${STATUS_COLORS[req.status] ?? 'text-on-surface-variant'}`}
+                    className={`bg-surface-container-lowest border border-outline-variant/30 rounded-lg px-sm py-1 text-xs focus:ring-1 focus:ring-primary outline-hidden disabled:opacity-50 disabled:cursor-wait ${STATUS_COLORS[req.status] ?? 'text-on-surface-variant'}`}
                     value={req.status}
                     disabled={updatingStatusId === req.id}
                     title="Change status"

@@ -267,7 +267,7 @@ export function FeatureRequestForm() {
           maxLength={TITLE_MAX}
           aria-invalid={fieldErrors.title !== undefined}
           placeholder="A short name for your request"
-          className="w-full px-md py-sm rounded-lg bg-surface-container-highest/50 border border-outline-variant/30 text-body-md text-on-surface placeholder-on-surface-variant/50 focus:outline-none focus:border-primary/50 transition-colors"
+          className="w-full px-md py-sm rounded-lg bg-surface-container-highest/50 border border-outline-variant/30 text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-hidden focus:border-primary/50 transition-colors"
         />
         {fieldErrors.title && (
           <span className="font-label-sm text-label-sm text-error" role="alert">{fieldErrors.title}</span>
@@ -285,7 +285,7 @@ export function FeatureRequestForm() {
           maxLength={DESCRIPTION_MAX}
           aria-invalid={fieldErrors.description !== undefined}
           placeholder="Describe your request in detail..."
-          className="w-full px-md py-sm rounded-lg bg-surface-container-highest/50 border border-outline-variant/30 text-body-md text-on-surface placeholder-on-surface-variant/50 focus:outline-none focus:border-primary/50 transition-colors resize-none"
+          className="w-full px-md py-sm rounded-lg bg-surface-container-highest/50 border border-outline-variant/30 text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-hidden focus:border-primary/50 transition-colors resize-none"
         />
         {fieldErrors.description && (
           <span className="font-label-sm text-label-sm text-error" role="alert">{fieldErrors.description}</span>
@@ -303,7 +303,7 @@ export function FeatureRequestForm() {
           maxLength={EMAIL_MAX}
           aria-invalid={fieldErrors.email !== undefined}
           placeholder="your@email.com"
-          className="w-full px-md py-sm rounded-lg bg-surface-container-highest/50 border border-outline-variant/30 text-body-md text-on-surface placeholder-on-surface-variant/50 focus:outline-none focus:border-primary/50 transition-colors"
+          className="w-full px-md py-sm rounded-lg bg-surface-container-highest/50 border border-outline-variant/30 text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-hidden focus:border-primary/50 transition-colors"
         />
         {fieldErrors.email && (
           <span className="font-label-sm text-label-sm text-error" role="alert">{fieldErrors.email}</span>
@@ -317,7 +317,7 @@ export function FeatureRequestForm() {
             id="fr-type"
             value={requestType}
             onChange={(e) => setRequestType(e.target.value as SupportType)}
-            className="w-full px-md py-sm rounded-lg bg-surface-container-highest/50 border border-outline-variant/30 text-body-md text-on-surface focus:outline-none focus:border-primary/50 transition-colors"
+            className="w-full px-md py-sm rounded-lg bg-surface-container-highest/50 border border-outline-variant/30 text-body-md text-on-surface focus:outline-hidden focus:border-primary/50 transition-colors"
           >
             {TYPE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -330,7 +330,7 @@ export function FeatureRequestForm() {
             id="fr-priority"
             value={priority}
             onChange={(e) => setPriority(e.target.value)}
-            className="w-full px-md py-sm rounded-lg bg-surface-container-highest/50 border border-outline-variant/30 text-body-md text-on-surface focus:outline-none focus:border-primary/50 transition-colors"
+            className="w-full px-md py-sm rounded-lg bg-surface-container-highest/50 border border-outline-variant/30 text-body-md text-on-surface focus:outline-hidden focus:border-primary/50 transition-colors"
           >
             <option value="low">Low</option>
             <option value="medium">Medium</option>

@@ -179,7 +179,7 @@ function SupportMiniBar({ label, fixed, total, color }: { label: string; fixed: 
         <span className="font-label-sm text-outline uppercase tracking-tighter">{label}</span>
       </div>
       <div className="h-2 w-full bg-outline-variant/20 rounded-full overflow-hidden relative">
-        <div className={`absolute inset-0 bg-${color}/20 blur-sm`} />
+        <div className={`absolute inset-0 bg-${color}/20 blur-xs`} />
         <div className={`h-full bg-${color} rounded-full relative z-10 shadow-[0_0_8px_var(--glow-primary-light)]`} style={{ width: `${pct}%` }} />
       </div>
       <span className="font-label-sm text-outline mt-xs">Fixed/Total</span>

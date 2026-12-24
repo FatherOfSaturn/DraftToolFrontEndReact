@@ -111,7 +111,7 @@ export function FindGameSection({ onEnterDraft, mode = 'pyramid' }: FindGameSect
         <div>
           <label className="block font-label-md text-label-md text-secondary mb-2">GAME ID</label>
           <input
-            className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 text-on-surface focus:outline-none input-glow transition-all font-label-md uppercase"
+            className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 text-on-surface focus:outline-hidden input-glow transition-all font-label-md uppercase"
             placeholder="GAME-XXXX-XXXX"
             type="text"
             value={joinGameID}
@@ -122,7 +122,7 @@ export function FindGameSection({ onEnterDraft, mode = 'pyramid' }: FindGameSect
         <div>
           <label className="block font-label-md text-label-md text-secondary mb-2">YOUR NAME</label>
           <input
-            className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 text-on-surface focus:outline-none input-glow transition-all font-label-md"
+            className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 text-on-surface focus:outline-hidden input-glow transition-all font-label-md"
             placeholder="Your name"
             type="text"
             value={joinName}

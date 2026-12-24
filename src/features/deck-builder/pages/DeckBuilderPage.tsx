@@ -243,7 +243,7 @@ export function DeckBuilderPage() {
                   aria-pressed={gridView === view}
                   className={`px-2 py-1 rounded-md text-[11px] font-label-sm whitespace-nowrap transition-colors ${
                     gridView === view
-                      ? 'bg-primary text-on-primary shadow-sm'
+                      ? 'bg-primary text-on-primary shadow-xs'
                       : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60'
                   }`}
                 >

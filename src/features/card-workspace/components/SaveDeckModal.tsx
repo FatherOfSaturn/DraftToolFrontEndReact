@@ -49,7 +49,7 @@ export function SaveDeckModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs">
       <div className="bg-surface-container rounded-xl p-lg shadow-xl w-full max-w-md mx-4">
         <h3 className="font-headline-md text-headline-md text-on-surface mb-sm">Save Deck</h3>
         <p className="font-body-md text-on-surface-variant mb-md">
@@ -60,7 +60,7 @@ export function SaveDeckModal({
           <div>
             <label className="block font-label-sm text-on-surface-variant mb-1">Deck Name</label>
             <input
-              className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 text-on-surface focus:outline-none input-glow transition-all font-label-md"
+              className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 text-on-surface focus:outline-hidden input-glow transition-all font-label-md"
               placeholder="My Awesome Deck"
               type="text"
               value={name}
@@ -72,7 +72,7 @@ export function SaveDeckModal({
           <div>
             <label className="block font-label-sm text-on-surface-variant mb-1">Description (optional)</label>
             <textarea
-              className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 text-on-surface focus:outline-none input-glow transition-all font-body-md resize-none"
+              className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 text-on-surface focus:outline-hidden input-glow transition-all font-body-md resize-none"
               placeholder="What's this deck about?"
               rows={3}
               value={description}

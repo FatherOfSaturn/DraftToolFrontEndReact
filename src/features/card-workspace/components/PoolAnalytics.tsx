@@ -163,7 +163,7 @@ export function PoolAnalytics({ cards }: { cards: Card[] }) {
             </svg>
             {/* Tooltip */}
             {hoveredSlice && (
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-3 py-2 bg-surface-container-high/95 backdrop-blur-sm text-on-surface text-xs rounded-lg shadow-xl pointer-events-none whitespace-nowrap z-20 border border-outline-variant/30 font-label-md">
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-3 py-2 bg-surface-container-high/95 backdrop-blur-xs text-on-surface text-xs rounded-lg shadow-xl pointer-events-none whitespace-nowrap z-20 border border-outline-variant/30 font-label-md">
                 {hoveredSlice.type}: {hoveredSlice.count}
               </div>
             )}

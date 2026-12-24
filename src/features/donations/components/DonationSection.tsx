@@ -102,7 +102,7 @@ export function DonationSection({ isLoggedIn, initialPresetCents }: DonationSect
               aria-label="Custom donation amount in dollars"
               value={custom}
               onChange={(e) => setCustom(e.target.value)}
-              className="px-lg py-md rounded-xl bg-surface-container-low border border-outline-variant/30 focus:border-primary outline-none font-headline-md text-on-surface w-36"
+              className="px-lg py-md rounded-xl bg-surface-container-low border border-outline-variant/30 focus:border-primary outline-hidden font-headline-md text-on-surface w-36"
             />
           </div>
 

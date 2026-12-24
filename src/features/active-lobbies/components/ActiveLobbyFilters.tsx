@@ -26,7 +26,7 @@ export function ActiveLobbyFilters({ value, onChange }: ActiveLobbyFiltersProps)
           search
         </span>
         <input
-          className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg pl-10 pr-4 py-2 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all"
+          className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg pl-10 pr-4 py-2 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-hidden focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all"
           placeholder="Search by Cube Name, Creator, or Lobby Code..."
           type="text"
           value={value.search}
@@ -41,7 +41,7 @@ export function ActiveLobbyFilters({ value, onChange }: ActiveLobbyFiltersProps)
             aria-label="Filter by draft type"
             value={value.draftType}
             onChange={(e) => update({ draftType: e.target.value as DraftTypeFilter })}
-            className="shrink-0 font-label-sm text-label-sm px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant/50 focus:border-primary focus:outline-none cursor-pointer"
+            className="shrink-0 font-label-sm text-label-sm px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant/50 focus:border-primary focus:outline-hidden cursor-pointer"
           >
             <option value="all">All Types</option>
             {DRAFT_TYPE_OPTIONS.map((option) => (
@@ -55,7 +55,7 @@ export function ActiveLobbyFilters({ value, onChange }: ActiveLobbyFiltersProps)
             aria-label="Sort lobbies"
             value={value.sort}
             onChange={(e) => update({ sort: e.target.value as ActiveLobbySort })}
-            className="lg:hidden ml-auto shrink-0 font-label-sm text-label-sm px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant/50 focus:border-primary focus:outline-none cursor-pointer"
+            className="lg:hidden ml-auto shrink-0 font-label-sm text-label-sm px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant/50 focus:border-primary focus:outline-hidden cursor-pointer"
           >
             <option value="time">Sort: Time</option>
             <option value="players">Sort: Players</option>

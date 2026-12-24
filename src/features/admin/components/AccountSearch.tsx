@@ -83,7 +83,7 @@ export function AccountSearch() {
           <div className="flex items-center bg-surface-container-lowest px-md py-sm rounded-xl border border-outline-variant/30 flex-1 sm:w-80 shadow-inner">
             <span className="material-symbols-outlined text-primary mr-sm">key</span>
             <input
-              className="bg-transparent border-none focus:ring-0 text-md w-full text-on-surface placeholder-outline font-body-md"
+              className="bg-transparent border-none focus:ring-0 text-md w-full text-on-surface placeholder:text-outline font-body-md"
               placeholder="Enter Account ID…"
               type="text"
               value={accountId}
@@ -121,7 +121,7 @@ export function AccountSearch() {
             <div className="flex items-center gap-sm flex-1 sm:max-w-xs">
               <span className="material-symbols-outlined text-outline text-sm">filter_alt</span>
               <input
-                className="bg-transparent border-none focus:ring-0 text-sm w-full text-on-surface placeholder-outline font-body-md"
+                className="bg-transparent border-none focus:ring-0 text-sm w-full text-on-surface placeholder:text-outline font-body-md"
                 placeholder="Filter by player or deck name…"
                 type="text"
                 value={filterText}

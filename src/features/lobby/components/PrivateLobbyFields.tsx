@@ -49,7 +49,7 @@ export function PrivateLobbyFields({
           <div className="relative">
             <input
               id="new-lobby-passkey"
-              className={`w-full bg-surface-container-lowest border rounded-lg px-4 py-3 pr-12 text-on-surface focus:outline-none input-glow transition-all font-label-md ${
+              className={`w-full bg-surface-container-lowest border rounded-lg px-4 py-3 pr-12 text-on-surface focus:outline-hidden input-glow transition-all font-label-md ${
                 error ? 'border-error' : 'border-outline-variant/40'
               }`}
               placeholder="Share this with your players"

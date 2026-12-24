@@ -22,7 +22,7 @@ export function TicketDetailModal({ ticket, onClose }: TicketDetailModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-md"
       onClick={onClose}
       role="dialog"
       aria-modal="true"

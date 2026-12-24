@@ -56,7 +56,7 @@ export function JoinLobbyPrompt({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs">
       <form
         onSubmit={handleSubmit}
         className="bg-surface-container rounded-xl p-lg shadow-xl w-full max-w-sm mx-4"
@@ -75,7 +75,7 @@ export function JoinLobbyPrompt({
         </label>
         <input
           id="join-display-name"
-          className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 text-on-surface focus:outline-none input-glow transition-all font-label-md mb-md"
+          className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 text-on-surface focus:outline-hidden input-glow transition-all font-label-md mb-md"
           placeholder="Your name"
           type="text"
           value={name}
@@ -92,7 +92,7 @@ export function JoinLobbyPrompt({
             <div className="relative">
               <input
                 id="join-passkey"
-                className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 pr-12 text-on-surface focus:outline-none input-glow transition-all font-label-md"
+                className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 pr-12 text-on-surface focus:outline-hidden input-glow transition-all font-label-md"
                 placeholder="Private lobby passkey"
                 type={showPasskey ? 'text' : 'password'}
                 value={passkey}

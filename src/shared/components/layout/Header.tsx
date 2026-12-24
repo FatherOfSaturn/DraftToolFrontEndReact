@@ -111,7 +111,7 @@ export function Header({ search }: HeaderProps) {
             <div className="hidden md:flex items-center bg-surface-container-highest/50 rounded-lg px-3 py-1.5 border border-outline-variant/30 focus-within:border-primary/50 transition-all">
               <span className="material-symbols-outlined text-outline text-[20px] mr-2">search</span>
               <input
-                className="bg-transparent border-none focus:ring-0 text-label-sm w-48 placeholder-outline/50"
+                className="bg-transparent border-none focus:ring-0 text-label-sm w-48 placeholder:text-outline/50"
                 placeholder={search.placeholder ?? 'Search...'}
                 type="text"
                 value={search.value}
@@ -195,7 +195,7 @@ export function Header({ search }: HeaderProps) {
             <div className="flex items-center bg-surface-container-highest/50 rounded-lg px-3 py-2 border border-outline-variant/30 focus-within:border-primary/50 transition-all">
               <span className="material-symbols-outlined text-outline text-[20px] mr-2">search</span>
               <input
-                className="bg-transparent border-none focus:ring-0 text-label-sm w-full placeholder-outline/50"
+                className="bg-transparent border-none focus:ring-0 text-label-sm w-full placeholder:text-outline/50"
                 placeholder={search.placeholder ?? 'Search...'}
                 type="text"
                 value={search.value}

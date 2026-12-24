@@ -48,7 +48,7 @@ function EditableCell({ value, onSave, emptyFallback = '—', truncate }: Editab
       <div className="flex items-center gap-1">
         <input
           ref={inputRef}
-          className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-2 py-1 text-on-surface font-body-md text-sm focus:outline-none input-glow transition-all w-full"
+          className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-2 py-1 text-on-surface font-body-md text-sm focus:outline-hidden input-glow transition-all w-full"
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}

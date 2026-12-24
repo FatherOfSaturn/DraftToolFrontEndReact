@@ -167,7 +167,7 @@ export function MulliganZone({ hand, deckSize, librarySize, loading, onMulligan,
                 </svg>
               )}
               {hoveredSlice && (
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-2 py-1 bg-surface-container-high/95 backdrop-blur-sm text-on-surface text-[10px] rounded shadow-xl pointer-events-none whitespace-nowrap z-20 border border-outline-variant/30 font-label-md">
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-2 py-1 bg-surface-container-high/95 backdrop-blur-xs text-on-surface text-[10px] rounded shadow-xl pointer-events-none whitespace-nowrap z-20 border border-outline-variant/30 font-label-md">
                   {hoveredSlice.type}: {categoryCounts[hoveredSlice.type]}
                 </div>
               )}

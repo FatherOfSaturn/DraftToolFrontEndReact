@@ -134,7 +134,7 @@ export function JoinLobbyModal({
             <input
               ref={nameRef}
               id="join-display-name"
-              className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all"
+              className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-hidden focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all"
               placeholder="Your display name"
               type="text"
               value={displayName}
@@ -160,7 +160,7 @@ export function JoinLobbyModal({
                 <input
                   ref={passkeyRef}
                   id="lobby-passkey"
-                  className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg pl-4 pr-10 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all"
+                  className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg pl-4 pr-10 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-hidden focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all"
                   placeholder="Enter lobby passkey..."
                   type={showPasskey ? 'text' : 'password'}
                   value={passkey}

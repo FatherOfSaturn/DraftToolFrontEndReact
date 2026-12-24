@@ -71,7 +71,7 @@ export function LabeledTextField({
         )}
       </div>
       <input
-        className={`w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 text-on-surface focus:outline-none input-glow transition-all font-label-md ${inputClassName}`}
+        className={`w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-4 py-3 text-on-surface focus:outline-hidden input-glow transition-all font-label-md ${inputClassName}`}
         placeholder={placeholder}
         type="text"
         value={value}

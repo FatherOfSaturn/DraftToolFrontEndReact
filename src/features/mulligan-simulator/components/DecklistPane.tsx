@@ -44,7 +44,7 @@ export function DecklistPane({
               Paste your Decklist here (EX: 2 Lightning Bolt)
             </p>
             <textarea
-              className="flex-1 w-full bg-surface-container-lowest/50 border border-outline-variant/30 rounded-lg p-sm font-label-sm text-label-sm text-on-surface focus:outline-none focus:border-primary-container transition-all resize-none"
+              className="flex-1 w-full bg-surface-container-lowest/50 border border-outline-variant/30 rounded-lg p-sm font-label-sm text-label-sm text-on-surface focus:outline-hidden focus:border-primary-container transition-all resize-none"
               placeholder={'4 Counterspell\n4 Brainstorm\n20 Island...'}
               value={decklistText}
               onChange={(event) => onDecklistTextChange(event.target.value)}

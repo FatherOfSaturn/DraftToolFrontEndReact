@@ -685,7 +685,7 @@ function NumberInput({ label, value, min, max, onChange, error, tooltip, disable
         {tooltip && <HelpTooltip text={tooltip} label={label} />}
       </div>
       <input
-        className={`w-full bg-surface-container-lowest rounded-lg px-3 py-2 font-display text-[18px] focus:outline-none input-glow transition-all border ${
+        className={`w-full bg-surface-container-lowest rounded-lg px-3 py-2 font-display text-[18px] focus:outline-hidden input-glow transition-all border ${
           invalid ? 'border-error' : 'border-outline/20'
         } ${disabled ? 'text-on-surface-variant/60 cursor-not-allowed opacity-70' : 'text-on-surface'}`}
         type="number"

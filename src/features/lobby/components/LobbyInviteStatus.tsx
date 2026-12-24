@@ -16,7 +16,7 @@ export function LobbyInviteStatus({ error, onClose }: LobbyInviteStatusProps) {
   if (!error) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs">
       <div className="bg-surface-container rounded-xl p-lg shadow-xl w-full max-w-md mx-4">
         <div className="flex items-center gap-sm mb-sm">
           <span className="material-symbols-outlined text-error">link_off</span>

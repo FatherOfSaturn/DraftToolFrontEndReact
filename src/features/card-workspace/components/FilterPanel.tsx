@@ -68,7 +68,7 @@ export function FilterPanel({
                 search
               </span>
               <input
-                className="w-full bg-surface-container-low border border-outline-variant/30 rounded-lg pl-8 pr-3 py-1.5 text-body-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none placeholder:text-on-surface-variant/50 transition-all"
+                className="w-full bg-surface-container-low border border-outline-variant/30 rounded-lg pl-8 pr-3 py-1.5 text-body-sm focus:ring-1 focus:ring-primary focus:border-primary outline-hidden placeholder:text-on-surface-variant/50 transition-all"
                 placeholder="Filter cards by name..."
                 type="text"
                 value={search}

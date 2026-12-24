@@ -80,14 +80,14 @@ export function InsightsPane({
               </label>
               <div className="flex gap-xs items-center">
                 <input
-                  className="w-16 bg-surface-container-lowest border border-outline-variant/30 rounded px-2 py-1 text-label-md text-primary focus:border-primary-container outline-none"
+                  className="w-16 bg-surface-container-lowest border border-outline-variant/30 rounded px-2 py-1 text-label-md text-primary focus:border-primary-container outline-hidden"
                   type="number"
                   min={0}
                   value={wellAtLeast}
                   onChange={(event) => onWellAtLeastChange(Math.max(0, parseInt(event.target.value, 10) || 0))}
                 />
                 <select
-                  className="flex-1 bg-surface-container-lowest border border-outline-variant/30 rounded px-2 py-1 text-label-md text-on-surface focus:border-primary-container outline-none"
+                  className="flex-1 bg-surface-container-lowest border border-outline-variant/30 rounded px-2 py-1 text-label-md text-on-surface focus:border-primary-container outline-hidden"
                   value={wellCategory}
                   onChange={(event) => onWellCategoryChange(event.target.value as CardCategory)}
                 >
@@ -105,7 +105,7 @@ export function InsightsPane({
               <label className="text-xs font-label-md text-on-surface-variant">in next</label>
               <div className="flex gap-xs items-center">
                 <input
-                  className="w-16 bg-surface-container-lowest border border-outline-variant/30 rounded px-2 py-1 text-label-md text-secondary focus:border-primary-container outline-none"
+                  className="w-16 bg-surface-container-lowest border border-outline-variant/30 rounded px-2 py-1 text-label-md text-secondary focus:border-primary-container outline-hidden"
                   type="number"
                   min={1}
                   max={deckSize || 1}
