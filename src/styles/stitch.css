@@ -1,6 +1,17 @@
 @import "tailwindcss" source(none);
 @config "../../tailwind.config.js";
 
+/* Tailwind v4 resolves max-w-{xs,sm,md,lg,xl} from the spacing scale before
+   the container scale. The custom spacing tokens in tailwind.config.js reuse
+   those names (e.g. md: 24px), so pin the standard max-width sizes here. */
+@theme {
+  --max-width-xs: 20rem;
+  --max-width-sm: 24rem;
+  --max-width-md: 28rem;
+  --max-width-lg: 32rem;
+  --max-width-xl: 36rem;
+}
+
 @layer base {
   button:not(:disabled),
   [role="button"]:not(:disabled) {
