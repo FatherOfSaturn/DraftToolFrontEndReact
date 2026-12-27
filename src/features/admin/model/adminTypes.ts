@@ -2,10 +2,10 @@ export interface AdminCheck {
   isAdmin: boolean;
 }
 
-/** GET /admin/stats/donations */
+/** GET /admin/stats/donations — both figures are integer cents. */
 export interface DonationStats {
-  totalDonated: number;
-  monthlyDonations: number;
+  totalDonatedCents: number;
+  currentMonthlyCents: number;
 }
 
 /** GET /admin/stats/drafts/{draftType} */

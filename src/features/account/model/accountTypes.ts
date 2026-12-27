@@ -7,6 +7,8 @@ export interface Account {
   /** Never serialized by the backend (@JsonIgnore) — always undefined in responses. */
   googleSub?: string;
   deckIDs: string[];
+  /** True after a logged-in donation; null before any donation. */
+  donor?: boolean | null;
   createdAt: string;
 }
 

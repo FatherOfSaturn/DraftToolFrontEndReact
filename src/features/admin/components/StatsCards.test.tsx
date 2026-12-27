@@ -29,15 +29,15 @@ describe('StatsCards', () => {
   });
 
   it('renders total accounts, monthly donations, and per-format game counts', async () => {
-    adminApi.getDonationStats.mockResolvedValue({ totalDonated: 50, monthlyDonations: 40 });
+    adminApi.getDonationStats.mockResolvedValue({ totalDonatedCents: 5000, currentMonthlyCents: 4000 });
     adminApi.getAccountCount.mockResolvedValue(42);
     adminApi.getDraftStats.mockImplementation(mockStatsFor);
 
     render(<StatsCards supportRequests={[]} />);
 
     await waitFor(() => expect(screen.getByText('42')).toBeInTheDocument());
-    expect(screen.getByText('$50')).toBeInTheDocument();
-    expect(screen.getByText('$40')).toBeInTheDocument();
+    expect(screen.getByText('$50.00')).toBeInTheDocument();
+    expect(screen.getByText('$40.00')).toBeInTheDocument();
     expect(screen.getByText('Classic (100)')).toBeInTheDocument();
     expect(screen.getByText('40 completed')).toBeInTheDocument();
     expect(screen.getByText('Burn (5)')).toBeInTheDocument();
@@ -49,7 +49,7 @@ describe('StatsCards', () => {
   });
 
   it('keeps working cards when one stats endpoint fails', async () => {
-    adminApi.getDonationStats.mockResolvedValue({ totalDonated: 50, monthlyDonations: 40 });
+    adminApi.getDonationStats.mockResolvedValue({ totalDonatedCents: 5000, currentMonthlyCents: 4000 });
     adminApi.getAccountCount.mockRejectedValue(new Error('Endpoint missing'));
     adminApi.getDraftStats.mockImplementation(mockStatsFor);
 

@@ -7,7 +7,7 @@ import {
   type DraftStats,
 } from '../model/adminTypes';
 import type { SupportRequest } from '../../feature-requests/api/supportApi';
-import { donationAmounts, formatStat } from './statsFormat';
+import { donationAmounts, formatCents, formatStat } from './statsFormat';
 
 interface StatsCardsProps {
   supportRequests: SupportRequest[];
@@ -87,13 +87,13 @@ export function StatsCards({ supportRequests }: StatsCardsProps) {
           <div className="grid grid-cols-2 gap-md mt-xs">
             <div className="flex flex-col">
               <span className="font-display text-on-surface text-2xl">
-                ${formatStat(amounts.total)}
+                {formatCents(amounts.totalCents)}
               </span>
               <span className="font-label-sm text-outline">Total Donated</span>
             </div>
             <div className="flex flex-col">
               <span className="font-display text-secondary text-2xl">
-                ${formatStat(amounts.monthly)}
+                {formatCents(amounts.monthlyCents)}
               </span>
               <span className="font-label-sm text-outline">This Month</span>
             </div>

@@ -1,6 +1,7 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ApiError } from '../../../shared/api/httpClient';
 import { DonationSection } from './DonationSection';
 
 const { startCheckoutMock } = vi.hoisted(() => ({
@@ -85,6 +86,18 @@ describe('DonationSection', () => {
     await user.click(screen.getByRole('button', { name: /donate/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/something went wrong/i);
+    expect(screen.getByRole('button', { name: /donate/i })).toBeEnabled();
+  });
+
+  it('tells the user how long to wait when checkout is rate limited', async () => {
+    startCheckoutMock.mockRejectedValue(
+      new ApiError(429, 'POST', '/donations/checkout', '', 42)
+    );
+    const user = userEvent.setup();
+    render(<DonationSection isLoggedIn={false} />);
+    await user.click(screen.getByRole('button', { name: /donate/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/try again in 42 seconds/i);
     expect(screen.getByRole('button', { name: /donate/i })).toBeEnabled();
   });
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ApiError } from '../../../shared/api/httpClient';
 import { donationsApi } from '../api/donationsApi';
 
 /** Preset donation amounts, in cents. */
@@ -57,8 +58,16 @@ export function DonationSection({ isLoggedIn, initialPresetCents }: DonationSect
       // which is how the backend knows who to credit the donation to.
       const url = await donationsApi.startCheckout(cents);
       window.location.assign(url);
-    } catch {
-      setError('Something went wrong. Please try again.');
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 429) {
+        setError(
+          e.retryAfterSeconds && e.retryAfterSeconds > 0
+            ? `Too many attempts. Please try again in ${e.retryAfterSeconds} seconds.`
+            : 'Too many attempts. Please try again shortly.'
+        );
+      } else {
+        setError('Something went wrong. Please try again.');
+      }
       setLoading(false);
     }
   }
