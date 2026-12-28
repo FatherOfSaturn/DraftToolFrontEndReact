@@ -283,12 +283,12 @@ function ArchitectSection() {
           </p>
           <p className="font-body-md text-on-surface-variant mb-lg">
             I love Magic, writing code, and learning new things. This project has been something I've
-            worked on for years — it started as a small tool to make drafting faster and grew from
+            worked on for years. It started as a small tool to make drafting faster and grew from
             there. My life has gotten very busy, so I rebuilt the front-end from scratch in React. I
             used free-tier AI tools (Google Stitch and OpenCode) to brainstorm layouts, wireframes,
             and mockups and to help rework the front-end, but I personally built out the
             functionality, wired everything together, and polished it until it worked the way I
-            wanted. My previous attempts felt rough, and this version feels a lot cleaner — it's
+            wanted. My previous attempts felt rough, and this version feels a lot cleaner. It's
             something I'm proud of.
           </p>
           <div className="flex items-center gap-md">

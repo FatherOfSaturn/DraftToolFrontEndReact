@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getErrorMessage } from '../../../shared/lib/errors';
 import { useAuth } from '../../auth/AuthContext';
 import { useToast } from '../../../shared/components/Toast';
 import { accountApi } from '../api/accountApi';
+import { donationsApi } from '../../donations/api/donationsApi';
+import type { DonorSummary } from '../../donations/model/donationTypes';
 
 export function AccountProfile() {
   const { account, refreshAccount, logout } = useAuth();
@@ -13,6 +15,27 @@ export function AccountProfile() {
   const [draftName, setDraftName] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
+  const [donorSummary, setDonorSummary] = useState<DonorSummary | null>(null);
+
+  // /donations/me is the authoritative donor source; the account payload's
+  // `donor` flag is optional and may be missing on older deployments.
+  useEffect(() => {
+    if (!account) return;
+    let cancelled = false;
+    donationsApi
+      .getDonorSummary()
+      .then((summary) => {
+        if (!cancelled) setDonorSummary(summary);
+      })
+      .catch(() => {
+        // Keep the badge hidden if the donations endpoint is unavailable.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [account?.accountID]);
+
+  const isDonor = donorSummary ? donorSummary.donor : Boolean(account?.donor);
 
   function startEditing() {
     if (!account) return;
@@ -72,7 +95,7 @@ export function AccountProfile() {
         ) : (
           <div className="flex items-center gap-2 min-w-0 flex-wrap">
             <span className="font-body-lg text-on-surface break-words min-w-0">{account.displayName}</span>
-            {account.donor && (
+            {isDonor && (
               <span
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary/15 text-tertiary border border-tertiary/30 font-label-sm text-label-sm uppercase tracking-wider"
                 title="Has made a donation while logged in"
@@ -91,6 +114,14 @@ export function AccountProfile() {
         <span className="font-label-sm text-outline uppercase tracking-widest sm:w-36 sm:shrink-0">Email</span>
         <span className="font-body-md text-on-surface break-all min-w-0">{account.email ?? '—'}</span>
       </div>
+      {donorSummary?.donor && (
+        <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-6">
+          <span className="font-label-sm text-outline uppercase tracking-widest sm:w-36 sm:shrink-0">Lifetime Donations</span>
+          <span className="font-body-md text-on-surface">
+            {(donorSummary.lifetimeCents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })}
+          </span>
+        </div>
+      )}
       <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-6">
         <span className="font-label-sm text-outline uppercase tracking-widest sm:w-36 sm:shrink-0">Account ID</span>
         <div className="flex items-center gap-2 min-w-0">

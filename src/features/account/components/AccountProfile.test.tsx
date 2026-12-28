@@ -1,8 +1,11 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-const { useAuthMock } = vi.hoisted(() => ({ useAuthMock: vi.fn() }));
+const { useAuthMock, getDonorSummaryMock } = vi.hoisted(() => ({
+  useAuthMock: vi.fn(),
+  getDonorSummaryMock: vi.fn(),
+}));
 
 vi.mock('../../auth/AuthContext', () => ({ useAuth: useAuthMock }));
 vi.mock('../../../shared/components/Toast', () => ({
@@ -10,6 +13,9 @@ vi.mock('../../../shared/components/Toast', () => ({
 }));
 vi.mock('../api/accountApi', () => ({
   accountApi: { updateDisplayName: vi.fn() },
+}));
+vi.mock('../../donations/api/donationsApi', () => ({
+  donationsApi: { getDonorSummary: getDonorSummaryMock },
 }));
 
 import { AccountProfile } from './AccountProfile';
@@ -38,18 +44,28 @@ function renderProfile(donor: boolean | null | undefined) {
 }
 
 describe('AccountProfile donor badge', () => {
-  afterEach(() => cleanup());
-
-  it('shows a Donor badge for accounts that have donated', () => {
-    renderProfile(true);
-    expect(screen.getByText('Donor')).toBeInTheDocument();
+  beforeEach(() => {
+    getDonorSummaryMock.mockReset();
   });
 
-  it('hides the badge for null, false, or missing donor flags', () => {
-    for (const value of [null, false, undefined]) {
-      renderProfile(value);
-      expect(screen.queryByText('Donor')).not.toBeInTheDocument();
-      cleanup();
-    }
+  afterEach(() => cleanup());
+
+  it('shows a Donor badge and lifetime total from /donations/me', async () => {
+    getDonorSummaryMock.mockResolvedValue({ donor: true, lifetimeCents: 2500, currency: 'usd' });
+    renderProfile(null);
+    expect(await screen.findByText('Donor')).toBeInTheDocument();
+    expect(screen.getByText('$25.00')).toBeInTheDocument();
+  });
+
+  it('hides the badge when /donations/me says the account is not a donor', async () => {
+    getDonorSummaryMock.mockResolvedValue({ donor: false, lifetimeCents: 0, currency: 'usd' });
+    renderProfile(true);
+    await waitFor(() => expect(screen.queryByText('Donor')).not.toBeInTheDocument());
+  });
+
+  it('falls back to the account flag if /donations/me is unavailable', async () => {
+    getDonorSummaryMock.mockRejectedValue(new Error('offline'));
+    renderProfile(true);
+    expect(await screen.findByText('Donor')).toBeInTheDocument();
   });
 });
