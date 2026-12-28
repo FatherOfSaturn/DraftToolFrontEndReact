@@ -20,14 +20,37 @@ describe('HelpTooltip', () => {
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 
+  it('opens on touch tap without the synthetic mouseenter closing it', () => {
+    render(<HelpTooltip text="The cube ID lives in Cube Cobra." label="Cube ID" />);
+    const trigger = screen.getByRole('button', { name: 'About Cube ID' });
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    // Real phones fire pointerdown -> (synthetic) mouseenter -> click on a tap.
+    fireEvent.pointerDown(trigger, { pointerType: 'touch' });
+    fireEvent.pointerEnter(trigger, { pointerType: 'touch' });
+    fireEvent.click(trigger);
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip).toBeInTheDocument();
+
+    fireEvent.pointerDown(trigger, { pointerType: 'touch' });
+    fireEvent.click(trigger);
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
+
   it('opens on hover and closes on mouse leave', () => {
     render(<HelpTooltip text="Extra picks description" label="Extra picks" />);
     const trigger = screen.getByRole('button', { name: 'About Extra picks' });
 
-    fireEvent.mouseEnter(trigger);
+    fireEvent.pointerEnter(trigger, { pointerType: 'mouse' });
     expect(screen.getByRole('tooltip')).toHaveTextContent('Extra picks description');
 
-    fireEvent.mouseLeave(trigger);
+    // A mouse click while hovering should not dismiss the tooltip.
+    fireEvent.pointerDown(trigger, { pointerType: 'mouse' });
+    fireEvent.click(trigger);
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
+
+    fireEvent.pointerLeave(trigger, { pointerType: 'mouse' });
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 

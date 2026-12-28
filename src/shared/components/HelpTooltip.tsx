@@ -25,6 +25,7 @@ interface TooltipPosition {
  */
 export function HelpTooltip({ text, label, className = '' }: HelpTooltipProps) {
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const lastPointerType = useRef<string | null>(null);
   const [pos, setPos] = useState<TooltipPosition | null>(null);
   const open = pos !== null;
   const tooltipId = useId();
@@ -85,9 +86,26 @@ export function HelpTooltip({ text, label, className = '' }: HelpTooltipProps) {
         aria-label={label ? `About ${label}` : 'More information'}
         aria-expanded={open}
         aria-describedby={open ? tooltipId : undefined}
-        onMouseEnter={show}
-        onMouseLeave={hide}
-        onClick={() => (open ? hide() : show())}
+        onPointerDown={(event) => {
+          lastPointerType.current = event.pointerType;
+        }}
+        // Hover only applies to pointers that can actually hover (mouse/pen
+        // hover). Touch taps emit a synthetic mouseenter before click, which
+        // used to open-then-close the tooltip immediately on mobile.
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse') show();
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === 'mouse') hide();
+        }}
+        onClick={() => {
+          // Mouse clicks are handled by hover; touch, pen taps, and keyboard
+          // activation (Enter/Space) toggle the tooltip.
+          if (lastPointerType.current === 'mouse') return;
+          lastPointerType.current = null;
+          if (open) hide();
+          else show();
+        }}
         className={`inline-flex items-center text-on-surface-variant hover:text-primary cursor-help bg-transparent border-0 p-0 leading-none ${className}`}
       >
         <span className="material-symbols-outlined text-[16px]" aria-hidden="true">help</span>
