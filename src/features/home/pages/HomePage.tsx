@@ -41,7 +41,6 @@ function HeroSection() {
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-surface-dim/50 to-surface-dim" />
       <div className="relative z-10 text-center max-w-4xl">
         <div className="inline-flex items-center gap-xs px-md py-xs rounded-full glass-panel mb-md border border-primary/30">
-          <span className="material-symbols-outlined text-primary text-sm">spark</span>
           <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary">
             A Faster Way to Draft Cubes
           </span>
@@ -125,7 +124,9 @@ function ExperienceSection() {
           <span className="material-symbols-outlined text-primary text-4xl mb-md">cloud_sync</span>
           <h4 className="font-headline-md text-on-surface mb-sm">Save Your Prior Drafts</h4>
           <p className="font-body-md text-on-surface-variant">
-            Create an account to save your prior drafts. Drafts are already saved, however to find them you would need to remember your Draft ID and whatever name you registered as.
+            Accounts were created to take the annoyance out of remembering Game IDs and player names,
+            and to make it easier to just save your progress. Create an account and all your prior
+            drafts stay in one place.
           </p>
         </div>
 
@@ -281,7 +282,14 @@ function ArchitectSection() {
             "It is impossible for a man to learn what he thinks he already knows." - Epictetus
           </p>
           <p className="font-body-md text-on-surface-variant mb-lg">
-            I love Magic, writing code, and learning new things. This project allowed me to learn a lot. My life has gotten very busy, and due to that I did utilize AI to basically redo all of my Front-End code. My previous attempts felt very low quality and this last recreation I think looks a lot cleaner. I used React, and free tiers of Google Stitch, and OpenCode to realize a lot of the wireframes and mockups.
+            I love Magic, writing code, and learning new things. This project has been something I've
+            worked on for years — it started as a small tool to make drafting faster and grew from
+            there. My life has gotten very busy, so I rebuilt the front-end from scratch in React. I
+            used free-tier AI tools (Google Stitch and OpenCode) to brainstorm layouts, wireframes,
+            and mockups and to help rework the front-end, but I personally built out the
+            functionality, wired everything together, and polished it until it worked the way I
+            wanted. My previous attempts felt rough, and this version feels a lot cleaner — it's
+            something I'm proud of.
           </p>
           <div className="flex items-center gap-md">
             <a className="flex flex-col" href="https://github.com/FatherOfSaturn" target="_blank" rel="noopener noreferrer">
@@ -312,21 +320,24 @@ function ArchitectSection() {
 const TIERS = [
   {
     name: 'Basic',
-    price: '$0 / mo',
+    price: '$1',
+    presetCents: 100,
     labelClass: 'font-label-sm text-label-sm text-tertiary block mb-xs uppercase',
     barClass: 'h-full bg-tertiary w-1/4 group-hover:w-full transition-all duration-500',
     highlighted: false,
   },
   {
     name: 'Supporter',
-    price: '$0 / mo',
+    price: '$5',
+    presetCents: 500,
     labelClass: 'font-label-sm text-label-sm text-primary block mb-xs uppercase',
     barClass: 'h-full bg-primary w-1/2 group-hover:w-full transition-all duration-500',
     highlighted: true,
   },
   {
     name: 'Patron',
-    price: '$0 / mo',
+    price: '$25',
+    presetCents: 2500,
     labelClass: 'font-label-sm text-label-sm text-secondary block mb-xs uppercase',
     barClass: 'h-full bg-secondary w-3/4 group-hover:w-full transition-all duration-500',
     highlighted: false,
@@ -343,13 +354,13 @@ function DonationSection() {
           <p className="font-body-md text-on-surface-variant mb-xl max-w-xl mx-auto">
             The site is a labor of love, kept alive through the generosity of the community. Your
             contributions directly fuel the development of new features, visualizations, and
-            the servers that host our the site.
+            the servers that host the site.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-md mb-xl">
             {TIERS.map((tier) => (
-              <button
+              <Link
                 key={tier.name}
-                type="button"
+                to={`/donate?preset=${tier.presetCents}`}
                 className={
                   tier.highlighted
                     ? 'p-md rounded-xl bg-primary-container/20 border border-primary/50 hover:bg-primary-container/30 transition-all group relative'
@@ -368,7 +379,7 @@ function DonationSection() {
                 <div className="mt-sm h-1 w-full bg-surface-container-highest rounded-full overflow-hidden">
                   <div className={tier.barClass} />
                 </div>
-              </button>
+              </Link>
             ))}
           </div>
           <Link

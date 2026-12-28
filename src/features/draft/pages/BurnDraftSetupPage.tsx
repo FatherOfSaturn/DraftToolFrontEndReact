@@ -1,5 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { createPortal } from 'react-dom';
+import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Header } from '../../../shared/components/layout/Header';
 import { Footer } from '../../../shared/components/layout/Footer';
@@ -15,6 +14,7 @@ import { useCubeLookup } from '../hooks/useCubeLookup';
 import { CubeLookupHint, cubeLookupFieldStatus } from '../components/CubeLookupStatus';
 import { getErrorMessage } from '../../../shared/lib/errors';
 import { CUBE_ID_TOOLTIP } from '../../../shared/lib/cubeTooltip';
+import { HelpTooltip } from '../../../shared/components/HelpTooltip';
 import { useAuth } from '../../auth/AuthContext';
 import { packOutcome } from '../model/burnStats';
 import type { BurnRemainderPolicy } from '../model/burnGameTypes';
@@ -521,59 +521,6 @@ function StatTile({ label, value, tone }: { label: string; value: number; tone: 
       <div className="font-label-sm text-label-sm text-on-surface-variant">{label}</div>
       <div className={`font-display text-[24px] ${toneClass}`}>{value.toLocaleString()}</div>
     </div>
-  );
-}
-
-function HelpTooltip({ text, label }: { text: string; label?: string }) {
-  const buttonRef = useRef<HTMLSpanElement>(null);
-  const [pos, setPos] = useState<{ left: number; top: number; width: number } | null>(null);
-
-  function show() {
-    const rect = buttonRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const width = Math.min(280, window.innerWidth - 16);
-    const centered = rect.left + rect.width / 2 - width / 2;
-    const left = Math.max(8, Math.min(centered, window.innerWidth - width - 8));
-    setPos({ left, top: rect.bottom + 8, width });
-  }
-
-  function hide() {
-    setPos(null);
-  }
-
-  return (
-    <>
-      <span
-        ref={buttonRef}
-        role="button"
-        tabIndex={0}
-        aria-label={label ? `About ${label}` : 'More information'}
-        onMouseEnter={show}
-        onMouseLeave={hide}
-        onFocus={show}
-        onBlur={hide}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            if (pos) hide();
-            else show();
-          }
-        }}
-        className="inline-flex items-center text-on-surface-variant hover:text-primary cursor-help"
-      >
-        <span className="material-symbols-outlined text-[16px]">help</span>
-      </span>
-      {pos &&
-        createPortal(
-          <div
-            className="fixed z-[100] px-3 py-2 bg-surface-container-high text-on-surface text-label-sm rounded-lg border border-outline-variant/30 shadow-lg pointer-events-none"
-            style={{ left: pos.left, top: pos.top, width: pos.width }}
-          >
-            {text}
-          </div>,
-          document.body
-        )}
-    </>
   );
 }
 

@@ -3,14 +3,31 @@ import { ApiError } from '../../../shared/api/httpClient';
 import { donationsApi } from '../api/donationsApi';
 
 /** Preset donation amounts, in cents. */
-export const DONATION_PRESETS_CENTS = [300, 500, 1000, 2500];
+export const DONATION_PRESETS_CENTS = [100, 500, 2500];
 /** UX-only limits mirroring the backend's min-cents / max-cents. The server enforces the real limits. */
 export const DONATION_MIN_CENTS = 100;
 export const DONATION_MAX_CENTS = 100000;
 
+/** Stripe's standard US card fee: 2.9% + $0.30. */
+const STRIPE_FEE_RATE = 0.029;
+const STRIPE_FEE_FIXED_CENTS = 30;
+
+/**
+ * Returns the gross amount (in cents) a donor must be charged so that, after
+ * Stripe's fee is taken out, the intended donation is what's left over.
+ * Example: 500 cents -> 545 cents (a 45 cent fee).
+ */
+export function grossUpForFees(amountCents: number): number {
+  return Math.ceil((amountCents + STRIPE_FEE_FIXED_CENTS) / (1 - STRIPE_FEE_RATE));
+}
+
+function formatUsd(cents: number): string {
+  return (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+}
+
 interface DonationSectionProps {
   isLoggedIn: boolean;
-  /** Optional preset (in cents) to preselect, e.g. from the SupportPane tier links. */
+  /** Optional preset (in cents) to preselect, e.g. from the home page tier links. */
   initialPresetCents?: number;
 }
 
@@ -21,11 +38,14 @@ interface DonationSectionProps {
  */
 export function DonationSection({ isLoggedIn, initialPresetCents }: DonationSectionProps) {
   const [presetCents, setPresetCents] = useState(() =>
-    initialPresetCents != null && DONATION_PRESETS_CENTS.includes(initialPresetCents)
+    initialPresetCents != null
+    && initialPresetCents >= DONATION_MIN_CENTS
+    && initialPresetCents <= DONATION_MAX_CENTS
       ? initialPresetCents
       : 500
   );
   const [custom, setCustom] = useState('');
+  const [coverFees, setCoverFees] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,11 +55,15 @@ export function DonationSection({ isLoggedIn, initialPresetCents }: DonationSect
     return Number.isFinite(parsed) ? Math.round(parsed * 100) : NaN;
   }, [custom, presetCents]);
 
-  const valid = (
+  const baseValid = (
     Number.isFinite(cents)
     && cents >= DONATION_MIN_CENTS
     && cents <= DONATION_MAX_CENTS
   );
+  const feeCents = coverFees && baseValid ? grossUpForFees(cents) - cents : 0;
+  const totalCents = baseValid ? cents + feeCents : NaN;
+  const totalWithinMax = !Number.isFinite(totalCents) || totalCents <= DONATION_MAX_CENTS;
+  const valid = baseValid && totalWithinMax;
 
   // If the user hits Back from Stripe, the page can be restored from the
   // Back/forward cache with loading=true — reset it so the button works.
@@ -54,9 +78,11 @@ export function DonationSection({ isLoggedIn, initialPresetCents }: DonationSect
     setLoading(true);
     setError(null);
     try {
-      // The httpClient attaches the session's Bearer token automatically,
-      // which is how the backend knows who to credit the donation to.
-      const url = await donationsApi.startCheckout(cents);
+      // The backend only accepts amountCents, so any fee cover is folded into
+      // the amount sent to Stripe. The httpClient attaches the session's
+      // Bearer token automatically, which is how the backend knows who to
+      // credit the donation to.
+      const url = await donationsApi.startCheckout(Math.round(totalCents));
       window.location.assign(url);
     } catch (e) {
       if (e instanceof ApiError && e.status === 429) {
@@ -115,11 +141,40 @@ export function DonationSection({ isLoggedIn, initialPresetCents }: DonationSect
             />
           </div>
 
-          <p className="font-body-md text-on-surface-variant mb-lg">
+          <p className="font-body-md text-on-surface-variant mb-md">
             {isLoggedIn
               ? 'This donation will be credited to your account.'
               : "You're donating anonymously. Log in first if you'd like it credited to your account."}
           </p>
+
+          <div className="flex flex-col items-center gap-1 mb-lg">
+            <label className="inline-flex items-center gap-2 font-body-md text-on-surface cursor-pointer">
+              <input
+                type="checkbox"
+                checked={coverFees}
+                disabled={!baseValid}
+                onChange={(e) => setCoverFees(e.target.checked)}
+                className="accent-primary w-4 h-4"
+              />
+              {baseValid
+                ? `Cover the processing fee (+${formatUsd(grossUpForFees(cents) - cents)})`
+                : 'Cover the processing fee'}
+            </label>
+            {baseValid && (
+              <p className="font-body-md text-on-surface-variant">
+                You'll be charged{' '}
+                <span className="font-bold text-on-surface">{formatUsd(totalCents)}</span>
+                {coverFees && (
+                  <span> ({formatUsd(cents)} donation + {formatUsd(feeCents)} fee)</span>
+                )}
+              </p>
+            )}
+            {baseValid && !totalWithinMax && (
+              <p className="font-body-md text-error" role="alert">
+                Including the fee, the total exceeds the {formatUsd(DONATION_MAX_CENTS)} maximum.
+              </p>
+            )}
+          </div>
 
           <button
             type="button"

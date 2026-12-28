@@ -70,8 +70,17 @@ export function AccountProfile() {
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0 flex-wrap">
             <span className="font-body-lg text-on-surface break-words min-w-0">{account.displayName}</span>
+            {account.donor && (
+              <span
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary/15 text-tertiary border border-tertiary/30 font-label-sm text-label-sm uppercase tracking-wider"
+                title="Has made a donation while logged in"
+              >
+                <span className="material-symbols-outlined text-[14px]">volunteer_activism</span>
+                Donor
+              </span>
+            )}
             <button className="material-symbols-outlined text-outline-variant hover:text-primary transition-colors text-[18px] shrink-0" onClick={startEditing}>
               edit
             </button>

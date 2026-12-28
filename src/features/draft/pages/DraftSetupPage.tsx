@@ -14,6 +14,7 @@ import { useCubeLookup } from '../hooks/useCubeLookup';
 import { CubeLookupHint, cubeLookupFieldStatus } from '../components/CubeLookupStatus';
 import { getErrorMessage } from '../../../shared/lib/errors';
 import { CUBE_ID_TOOLTIP } from '../../../shared/lib/cubeTooltip';
+import { HelpTooltip } from '../../../shared/components/HelpTooltip';
 import { useAuth } from '../../auth/AuthContext';
 
 interface DraftSetupPageProps {
@@ -175,12 +176,10 @@ export function DraftSetupPage({ onEnterDraft }: DraftSetupPageProps) {
                   <div className="relative">
                     <div className="flex items-center gap-1.5 mb-2">
                       <label className="block font-label-md text-label-md text-primary">EXTRA PICKS</label>
-                      <span className="inline-flex group/extra-tooltip">
-                        <span className="material-symbols-outlined text-base text-on-surface-variant cursor-help" aria-hidden="true">help</span>
-                        <span className="absolute bottom-full left-0 mb-2 w-full max-w-[500px] px-3 py-1.5 bg-surface-container-high text-on-surface text-label-sm rounded-lg opacity-0 group-hover/extra-tooltip:opacity-100 transition-opacity pointer-events-none border border-outline-variant/30 shadow-lg z-50">
-                          How many packs would you want to be able to select 2 cards from, rather than the standard 1?
-                        </span>
-                      </span>
+                      <HelpTooltip
+                        label="Extra picks"
+                        text="How many packs would you want to be able to select 2 cards from, rather than the standard 1?"
+                      />
                     </div>
                     <div className="flex items-center gap-4">
                       <input

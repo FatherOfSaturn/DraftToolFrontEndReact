@@ -1,36 +1,72 @@
 import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Footer } from '../../../shared/components/layout/Footer';
 import { Header } from '../../../shared/components/layout/Header';
 import { useAuth } from '../../auth/AuthContext';
 import type { DonorSummary } from '../model/donationTypes';
 import { donationsApi } from '../api/donationsApi';
 
+type ConfirmPhase = 'pending' | 'confirmed' | 'delayed';
+
+function formatUsd(cents: number): string {
+  return (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+}
+
 /**
  * Success page at /donate/thanks — Stripe redirects here with
- * ?session_id=... after a completed Hosted Checkout.
+ * ?session_id=... only after a completed Hosted Checkout. Cancelling returns
+ * to /donate and a declined card stays on Stripe's page, so arriving here
+ * with a session_id means Stripe accepted the payment.
  *
- * The webhook can land a moment after the redirect, so the copy never
- * claims the donation has been recorded; the lifetime total appears once
- * the backend reports it.
+ * The webhook can still land slightly after the redirect, so logged-in donors
+ * get a bounded poll of /donations/me to confirm the donation was recorded.
+ * There is no endpoint to query a Checkout Session's status, so a session_id
+ * that is missing counts as "not confirmed" rather than a definite failure.
  */
 export function DonationThanksPage() {
   const { account } = useAuth();
   const isLoggedIn = account != null;
+  const [searchParams] = useSearchParams();
+  const sessionId = searchParams.get('session_id');
   const [summary, setSummary] = useState<DonorSummary | null>(null);
+  const [phase, setPhase] = useState<ConfirmPhase>('pending');
 
   useEffect(() => {
-    if (!isLoggedIn) return;
-    // The webhook may lag the redirect slightly, so give it a moment.
-    const timer = setTimeout(async () => {
+    if (!sessionId || !isLoggedIn) return;
+    let cancelled = false;
+    let attempts = 0;
+    let timer: number | undefined;
+    const MAX_ATTEMPTS = 15;
+
+    async function check() {
       try {
         const next = await donationsApi.getDonorSummary();
+        if (cancelled) return;
         setSummary(next);
+        if (next.donor) {
+          setPhase('confirmed');
+          return;
+        }
       } catch {
-        // Leave the summary hidden; the "may take a minute" note covers it.
+        // Keep polling; a transient error shouldn't claim the payment failed.
       }
-    }, 2500);
-    return () => clearTimeout(timer);
-  }, [isLoggedIn]);
+      if (cancelled) return;
+      attempts += 1;
+      if (attempts >= MAX_ATTEMPTS) {
+        setPhase('delayed');
+        return;
+      }
+      timer = window.setTimeout(check, 2000);
+    }
+
+    setPhase('pending');
+    setSummary(null);
+    timer = window.setTimeout(check, 1500);
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [sessionId, isLoggedIn]);
 
   return (
     <div className="font-body-md text-body-md bg-surface-dim min-h-screen">
@@ -38,20 +74,76 @@ export function DonationThanksPage() {
       <main className="pt-16 py-xl px-margin-mobile md:px-margin-desktop bg-surface-dim">
         <div className="max-w-4xl mx-auto glass-panel rounded-[2rem] p-xl text-center relative overflow-hidden glow-purple">
           <div className="relative z-10">
-            <span className="material-symbols-outlined text-tertiary text-5xl mb-md">volunteer_activism</span>
-            <h1 className="font-display text-headline-lg text-on-surface mb-md">Thank you!</h1>
-            <p className="font-body-md text-on-surface-variant mb-md">
-              Your payment is being processed. A receipt will be emailed to you by Stripe.
-            </p>
-            {summary?.donor && (
-              <p className="font-body-lg text-on-surface">
-                Lifetime donations: ${(summary.lifetimeCents / 100).toFixed(2)}
-              </p>
-            )}
-            {isLoggedIn && !summary?.donor && (
-              <p className="font-body-sm text-on-surface-variant">
-                It may take a minute for your total to appear.
-              </p>
+            {!sessionId ? (
+              <>
+                <span className="material-symbols-outlined text-error text-5xl mb-md">error</span>
+                <h1 className="font-display text-headline-lg text-on-surface mb-md">Payment not confirmed</h1>
+                <p className="font-body-md text-on-surface-variant mb-md">
+                  We couldn't find a payment confirmation for this page. If you completed a payment,
+                  check your email for a receipt from Stripe.
+                </p>
+                <Link
+                  to="/donate"
+                  className="inline-block mt-md px-xl py-md bg-tertiary text-on-tertiary font-headline-md rounded-xl hover:shadow-[0_0_30px_var(--glow-tertiary-soft)] transition-all"
+                >
+                  Back to donations
+                </Link>
+              </>
+            ) : (
+              <>
+                <span className="material-symbols-outlined text-tertiary text-5xl mb-md">volunteer_activism</span>
+                <h1 className="font-display text-headline-lg text-on-surface mb-md">Thank you!</h1>
+                <p className="font-body-lg text-on-surface mb-md">Your payment was successful.</p>
+
+                {isLoggedIn ? (
+                  <>
+                    {phase === 'pending' && (
+                      <p className="font-body-md text-on-surface-variant mb-md">
+                        Confirming your donation with our records…
+                      </p>
+                    )}
+                    {phase === 'confirmed' && (
+                      <p className="font-body-md text-secondary mb-md">
+                        Your donation is confirmed and credited to your account.
+                      </p>
+                    )}
+                    {phase === 'delayed' && (
+                      <p className="font-body-md text-on-surface-variant mb-md">
+                        It may take a minute for this donation to appear on your account.
+                      </p>
+                    )}
+                    {summary?.donor && (
+                      <p className="font-body-lg text-on-surface mb-md">
+                        Lifetime donations: {formatUsd(summary.lifetimeCents)}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p className="font-body-md text-on-surface-variant mb-md">
+                    Your donation was made anonymously and isn't linked to an account.
+                  </p>
+                )}
+
+                <p className="font-body-md text-on-surface-variant mb-md">
+                  A receipt will be emailed to you by Stripe. You can safely close this tab or
+                  continue browsing.
+                </p>
+
+                <div className="flex flex-wrap items-center justify-center gap-md">
+                  <Link
+                    to="/"
+                    className="px-xl py-md bg-tertiary text-on-tertiary font-headline-md rounded-xl hover:shadow-[0_0_30px_var(--glow-tertiary-soft)] transition-all"
+                  >
+                    Back to home
+                  </Link>
+                  <Link
+                    to="/donate"
+                    className="px-xl py-md glass-panel text-primary font-headline-md rounded-xl hover:bg-surface-container-highest/30 transition-all"
+                  >
+                    Donate again
+                  </Link>
+                </div>
+              </>
             )}
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Footer } from '../../../shared/components/layout/Footer';
 import { Header } from '../../../shared/components/layout/Header';
@@ -10,8 +11,16 @@ import { useAccountDecks } from '../hooks/useAccountDecks';
 import { useGameHistory } from '../hooks/useGameHistory';
 
 export function AccountPage() {
-  const { account } = useAuth();
+  const { account, refreshAccount } = useAuth();
   const navigate = useNavigate();
+
+  // Pick up fresh fields like the donor flag after a donation in this session.
+  useEffect(() => {
+    if (account) void refreshAccount().catch(() => {});
+    // Only on mount/account id change; refreshAccount identity may change each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [account?.accountID]);
+
   const { decks, isLoading, error, deleteDeck, updateDeck, pagination: deckPagination } = useAccountDecks(account?.accountID);
   const { games, pagination, filters, isLoading: draftsLoading } = useGameHistory(account?.accountID);
 

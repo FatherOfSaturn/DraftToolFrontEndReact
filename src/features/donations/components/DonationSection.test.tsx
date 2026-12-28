@@ -2,7 +2,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '../../../shared/api/httpClient';
-import { DonationSection } from './DonationSection';
+import { DonationSection, grossUpForFees } from './DonationSection';
 
 const { startCheckoutMock } = vi.hoisted(() => ({
   startCheckoutMock: vi.fn(),
@@ -41,6 +41,59 @@ describe('DonationSection', () => {
   it('starts with the Donate button enabled on the default preset', () => {
     render(<DonationSection isLoggedIn={false} />);
     expect(screen.getByRole('button', { name: /donate/i })).toBeEnabled();
+  });
+
+  it('shows $1, $5, and $25 presets and starts on $5', () => {
+    render(<DonationSection isLoggedIn={false} />);
+    for (const label of ['$1', '$5', '$25']) {
+      expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('button', { name: '$5' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('honours a valid initial preset from the URL, including $1', async () => {
+    startCheckoutMock.mockResolvedValue('https://checkout.stripe.com/c/pay/cs_test');
+    const user = userEvent.setup();
+    render(<DonationSection isLoggedIn={false} initialPresetCents={100} />);
+    expect(screen.getByRole('button', { name: '$1' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: /^donate$/i }));
+    expect(startCheckoutMock).toHaveBeenCalledWith(100);
+  });
+
+  it('allows exactly $1 but not $0.99 as a custom amount', async () => {
+    const user = userEvent.setup();
+    render(<DonationSection isLoggedIn={false} />);
+    const input = screen.getByLabelText(/custom donation amount/i);
+    const donate = screen.getByRole('button', { name: /^donate$/i });
+
+    await user.type(input, '0.99');
+    expect(donate).toBeDisabled();
+    await user.clear(input);
+    await user.type(input, '1');
+    expect(donate).toBeEnabled();
+  });
+
+  it('adds the processing fee to the amount sent to checkout when covered', async () => {
+    startCheckoutMock.mockResolvedValue('https://checkout.stripe.com/c/pay/cs_test');
+    const user = userEvent.setup();
+    render(<DonationSection isLoggedIn={false} />);
+
+    await user.click(screen.getByRole('checkbox', { name: /cover the processing fee/i }));
+    const expectedTotal = grossUpForFees(500);
+    expect(expectedTotal).toBe(546);
+    expect(screen.getByText('$5.46')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^donate$/i }));
+    expect(startCheckoutMock).toHaveBeenCalledWith(546);
+  });
+
+  it('keeps Donate disabled when the fee pushes the total over the maximum', async () => {
+    const user = userEvent.setup();
+    render(<DonationSection isLoggedIn={false} />);
+    await user.click(screen.getByRole('checkbox', { name: /cover the processing fee/i }));
+    await user.type(screen.getByLabelText(/custom donation amount/i), '1000');
+    expect(screen.getByRole('button', { name: /^donate$/i })).toBeDisabled();
+    expect(screen.getByText(/exceeds the \$1,000\.00 maximum/i)).toBeInTheDocument();
   });
 
   it('keeps Donate disabled for invalid custom amounts', async () => {
