@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { ApiError } from '../../../shared/api/httpClient';
 
 const { getDonorSummaryMock, useAuthMock } = vi.hoisted(() => ({
   getDonorSummaryMock: vi.fn(),
@@ -85,5 +86,22 @@ describe('DonationThanksPage', () => {
 
     expect(screen.getByText(/may take a minute/i)).toBeInTheDocument();
     expect(screen.getByText(/safely close this tab/i)).toBeInTheDocument();
+    expect(getDonorSummaryMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('stops polling immediately and shows the delayed state on a 429', async () => {
+    vi.useFakeTimers();
+    useAuthMock.mockReturnValue({ account: { accountID: 'a1', displayName: 'Ada', deckIDs: [], createdAt: '' } });
+    getDonorSummaryMock.mockRejectedValue(new ApiError(429, 'GET', '/donations/me', '', 60));
+
+    renderAt('/donate/thanks?session_id=cs_test');
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60000);
+    });
+
+    expect(getDonorSummaryMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/may take a minute/i)).toBeInTheDocument();
+    expect(screen.getByText(/your payment was successful/i)).toBeInTheDocument();
   });
 });

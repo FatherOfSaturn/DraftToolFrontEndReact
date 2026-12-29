@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Footer } from '../../../shared/components/layout/Footer';
 import { Header } from '../../../shared/components/layout/Header';
 import { useAuth } from '../../auth/AuthContext';
+import { ApiError } from '../../../shared/api/httpClient';
 import type { DonorSummary } from '../model/donationTypes';
 import { donationsApi } from '../api/donationsApi';
 
@@ -34,9 +35,11 @@ export function DonationThanksPage() {
   useEffect(() => {
     if (!sessionId || !isLoggedIn) return;
     let cancelled = false;
-    let attempts = 0;
+    let attempt = 0;
     let timer: number | undefined;
-    const MAX_ATTEMPTS = 15;
+    // Keep this gentle: the backend rate-limits /donations/me. Three checks
+    // over ~17s is enough for a normal webhook delay, and a 429 stops early.
+    const RETRY_DELAYS_MS = [2000, 5000, 10000];
 
     async function check() {
       try {
@@ -47,21 +50,28 @@ export function DonationThanksPage() {
           setPhase('confirmed');
           return;
         }
-      } catch {
-        // Keep polling; a transient error shouldn't claim the payment failed.
+      } catch (error) {
+        if (cancelled) return;
+        // Rate limited: stop hammering and show the delayed state instead.
+        if (error instanceof ApiError && error.status === 429) {
+          setPhase('delayed');
+          return;
+        }
+        // Other transient errors: fall through to a bounded retry.
       }
       if (cancelled) return;
-      attempts += 1;
-      if (attempts >= MAX_ATTEMPTS) {
+      if (attempt >= RETRY_DELAYS_MS.length - 1) {
         setPhase('delayed');
         return;
       }
-      timer = window.setTimeout(check, 2000);
+      const delay = RETRY_DELAYS_MS[attempt + 1];
+      attempt += 1;
+      timer = window.setTimeout(check, delay);
     }
 
     setPhase('pending');
     setSummary(null);
-    timer = window.setTimeout(check, 1500);
+    timer = window.setTimeout(check, RETRY_DELAYS_MS[0]);
     return () => {
       cancelled = true;
       if (timer) window.clearTimeout(timer);
