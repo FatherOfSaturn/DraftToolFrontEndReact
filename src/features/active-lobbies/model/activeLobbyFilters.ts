@@ -80,7 +80,7 @@ const DAY_MS = 24 * HOUR_MS;
 /** Compact "4m ago" style label used in the Created column. */
 export function formatRelativeTime(iso: string, now: number = Date.now()): string {
   const created = Date.parse(iso);
-  if (Number.isNaN(created)) return '—';
+  if (Number.isNaN(created)) return '-';
 
   const elapsed = Math.max(0, now - created);
   if (elapsed < MINUTE_MS) return 'just now';

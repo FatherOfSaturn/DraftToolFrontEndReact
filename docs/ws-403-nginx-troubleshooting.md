@@ -1,4 +1,4 @@
-# WebSocket 403 on dev.pyramiddraft.xyz — findings and fix
+# WebSocket 403 on dev.pyramiddraft.xyz - findings and fix
 
 ## Answering the questions
 
@@ -20,7 +20,7 @@
    container is named `backend`, so `http://backend:8080` is valid from nginx.
 4. **Where is the config loaded from?** Bind-mounted from the host
    (`/home/ec2-user/nginx-letsEncrypt.conf`). Editing that file and running
-   `nginx -s reload` (or restarting the `frontend` container) is enough — no
+   `nginx -s reload` (or restarting the `frontend` container) is enough - no
    image rebuild.
 5. **Does the backend log show the rejection?** Expect **no**
    `WARN ... Rejected lobby-directory WebSocket upgrade` line. `WsOriginPolicy`
@@ -94,11 +94,11 @@ curl -i -N \
   https://dev.pyramiddraft.xyz/ws/lobbies
 ```
 
-- `101 Switching Protocols` — nginx is proxying.
+- `101 Switching Protocols` - nginx is proxying.
 - `403` with an `x-...`/Quarkus error body and `WARN ... Rejected
-  lobby-directory WebSocket upgrade` in `docker logs backend` — nginx is fine;
+  lobby-directory WebSocket upgrade` in `docker logs backend` - nginx is fine;
   fix `LOBBY_WS_ALLOWED_ORIGINS`.
-- HTML body — the host config was not reloaded or the block is in the wrong
+- HTML body - the host config was not reloaded or the block is in the wrong
   server block.
 
 Then load `https://dev.pyramiddraft.xyz/active-lobbies?eruda=1` and confirm the

@@ -440,7 +440,7 @@ body {
   animation: float 6s ease-in-out infinite;
 }
 
-/* Global scrollbar theme (applies app-wide, not just this page —
+/* Global scrollbar theme (applies app-wide, not just this page -
    confirmed intentional rather than scoping it to one screen). */
 ::-webkit-scrollbar {
   width: 6px;

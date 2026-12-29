@@ -77,7 +77,7 @@ export function PoolSidebar({
 
   return (
     <>
-      {/* Toggle FAB — visible only below xl */}
+      {/* Toggle FAB - visible only below xl */}
       <button
         className="fixed right-4 z-40 xl:hidden bg-primary text-on-primary rounded-full shadow-lg p-3 hover:scale-105 active:scale-95 transition-transform"
         style={{ top: `calc(${topOffsetPx}px + 8px)` }}
@@ -90,7 +90,7 @@ export function PoolSidebar({
         </span>
       </button>
 
-      {/* Backdrop — only on mobile when open */}
+      {/* Backdrop - only on mobile when open */}
       {mobileOpen && (
         <div
           className="fixed inset-0 bg-black/40 z-30 xl:hidden"
@@ -98,7 +98,7 @@ export function PoolSidebar({
         />
       )}
 
-      {/* Sidebar — fixed on xl+, overlay drawer below xl */}
+      {/* Sidebar - fixed on xl+, overlay drawer below xl */}
       <aside
         className={`fixed right-0 w-[85vw] max-w-80 flex flex-col glass-panel border-l border-outline-variant/20 shadow-2xl z-30 transition-transform duration-300 ease-out ${
           mobileOpen

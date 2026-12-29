@@ -33,7 +33,7 @@ const realBurnGameApi = {
     });
   },
 
-  /** POST /burn-game/{gameID}/draft — draft + burn lists committed together. */
+  /** POST /burn-game/{gameID}/draft - draft + burn lists committed together. */
   draft(gameID: string, request: BurnDraftRequest): Promise<Card[]> {
     return requestJson<Card[]>(`/burn-game/${segment(gameID)}/draft`, {
       method: 'POST',
@@ -42,21 +42,21 @@ const realBurnGameApi = {
     });
   },
 
-  /** GET /burn-game/{gameID}/draftCheck — player identity via X-Player-Token */
+  /** GET /burn-game/{gameID}/draftCheck - player identity via X-Player-Token */
   draftCheck(gameID: string): Promise<BurnDraftCheckResponse> {
     return requestJson<BurnDraftCheckResponse>(`/burn-game/${segment(gameID)}/draftCheck`, {
       headers: playerTokenHeader(),
     });
   },
 
-  /** GET /burn-game/{gameID}/draftData — player identity via X-Player-Token */
+  /** GET /burn-game/{gameID}/draftData - player identity via X-Player-Token */
   draftData(gameID: string): Promise<BurnDraftDataResponse> {
     return requestJson<BurnDraftDataResponse>(`/burn-game/${segment(gameID)}/draftData`, {
       headers: playerTokenHeader(),
     });
   },
 
-  /** GET /burn-game/fetchGameData/{gameID} — only available once GAME_COMPLETE (409 before). */
+  /** GET /burn-game/fetchGameData/{gameID} - only available once GAME_COMPLETE (409 before). */
   fetchGameData(gameID: string): Promise<BurnGameInfo> {
     return requestJson<BurnGameInfo>(`/burn-game/fetchGameData/${segment(gameID)}`);
   },

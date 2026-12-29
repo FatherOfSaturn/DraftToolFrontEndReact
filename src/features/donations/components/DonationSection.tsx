@@ -66,7 +66,7 @@ export function DonationSection({ isLoggedIn, initialPresetCents }: DonationSect
   const valid = baseValid && totalWithinMax;
 
   // If the user hits Back from Stripe, the page can be restored from the
-  // Back/forward cache with loading=true — reset it so the button works.
+  // Back/forward cache with loading=true - reset it so the button works.
   useEffect(() => {
     const reset = () => setLoading(false);
     window.addEventListener('pageshow', reset);

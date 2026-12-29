@@ -112,7 +112,7 @@ export function AccountProfile() {
       </div>
       <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-6">
         <span className="font-label-sm text-outline uppercase tracking-widest sm:w-36 sm:shrink-0">Email</span>
-        <span className="font-body-md text-on-surface break-all min-w-0">{account.email ?? '—'}</span>
+        <span className="font-body-md text-on-surface break-all min-w-0">{account.email ?? '-'}</span>
       </div>
       {donorSummary?.donor && (
         <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-6">

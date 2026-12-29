@@ -24,7 +24,7 @@ export interface UseCardFiltersResult {
 
 /**
  * Search/color/CMC/type filter state for any screen that pairs a
- * `<FilterPanel/>` with a filterable card list — currently the draft
+ * `<FilterPanel/>` with a filterable card list - currently the draft
  * board (filters the current pack) and the deck builder (filters the
  * decklist). Both screens previously kept their own copy of this exact
  * state shape and filter predicate; this hook is the single

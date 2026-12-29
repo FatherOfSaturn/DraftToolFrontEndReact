@@ -12,7 +12,7 @@ interface UseBurnDraftPollerOptions {
   active: boolean;
   /** How often to poll in milliseconds. Defaults to 3 000. */
   intervalMs?: number;
-  /** Called when draftCheck reports `canDraft: true` — re-fetch draftData. */
+  /** Called when draftCheck reports `canDraft: true` - re-fetch draftData. */
   onCanDraft: () => void | Promise<void>;
   /** Called when draftCheck reports `gameState: GAME_COMPLETE`. */
   onComplete: () => void | Promise<void>;

@@ -13,7 +13,7 @@ import { StatusScreen } from '../../../shared/components/StatusScreen';
 // their current packs but the game hasn't merged yet.  The default strategy
 // (pyramidMergeStrategy) polls the merge endpoint.  To add a new draft type,
 // create an object that satisfies WaitingStrategy and pass it as
-// `waitingStrategy` — DraftPage itself stays unchanged.
+// `waitingStrategy` - DraftPage itself stays unchanged.
 //
 // Polling is always driven by usePackMergePoller inside DraftPage; the
 // strategy only needs to declare:
@@ -57,7 +57,7 @@ export interface WaitingStrategy {
  * The standard two-player Pyramid Draft waiting mode:
  *  - Poll GET /game/merge/{gameID} every 10 s while packsExhausted
  *  - When GAME_MERGED comes back, refresh game data (the server has swapped
- *    packs) then navigate back to /draft — useDraftGame will pick up the
+ *    packs) then navigate back to /draft - useDraftGame will pick up the
  *    new pack and packsExhausted goes false automatically.
  */
 export const pyramidMergeStrategy: WaitingStrategy = {
@@ -125,7 +125,7 @@ export function DraftPage({ gameID, playerName, waitingStrategy = pyramidMergeSt
     }
   }, [readyForDeckBuilder, navigate, gameID, playerName]);
 
-  // Merge poller — always called (hooks must be unconditional); the strategy
+  // Merge poller - always called (hooks must be unconditional); the strategy
   // decides whether it's actually active via enablePolling.
   const handleMerged = useCallback(async () => {
     await waitingStrategy.onMerged({ gameID, playerName, refreshGameInfo, navigate });

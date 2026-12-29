@@ -8,23 +8,23 @@ export { supportApi };
 const segment = encodeURIComponent;
 
 export const adminApi = {
-  /** GET /admin/check — admin gate; identity from the caller's JWT. */
+  /** GET /admin/check - admin gate; identity from the caller's JWT. */
   checkAdmin(): Promise<AdminCheck> {
     return requestJson<AdminCheck>('/admin/check');
   },
 
-  /** GET /admin/stats/donations — identity from the caller's JWT. */
+  /** GET /admin/stats/donations - identity from the caller's JWT. */
   getDonationStats(): Promise<DonationStats> {
     return requestJson<DonationStats>('/admin/stats/donations');
   },
 
-  /** GET /admin/stats/accounts — total number of accounts created. */
+  /** GET /admin/stats/accounts - total number of accounts created. */
   getAccountCount(): Promise<number> {
     return requestJson<number>('/admin/stats/accounts');
   },
 
   /**
-   * GET /admin/stats/drafts/{draftType} — total and completed games for one
+   * GET /admin/stats/drafts/{draftType} - total and completed games for one
    * draft type. `draftType` is case-insensitive on the backend.
    */
   getDraftStats(draftType: string): Promise<DraftStats> {
@@ -53,7 +53,7 @@ export const adminApi = {
     });
   },
 
-  /** DELETE /admin/games/{gameState} — deletes every game in the given state. */
+  /** DELETE /admin/games/{gameState} - deletes every game in the given state. */
   deleteGamesWithStatus(gameState: string): Promise<void> {
     return requestVoid(`/admin/games/${segment(gameState)}`, {
       method: 'DELETE',

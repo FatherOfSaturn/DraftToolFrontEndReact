@@ -7,7 +7,7 @@ export interface LobbyPlayer {
   slotIndex: number;
   /**
    * The backend never serializes player tokens in lobby responses
-   * (`@JsonIgnore`) — each owner only receives their own token once, in the
+   * (`@JsonIgnore`) - each owner only receives their own token once, in the
    * create/join response. Present only in mock mode.
    */
   playerToken?: string;
@@ -92,7 +92,7 @@ export interface LeaveLobbyRequest {
 export interface KickPlayerRequest {
   /** The caller's own lobby token (proves host identity for a kick). */
   playerToken: string;
-  /** Slot index of the player to remove — the target token is resolved server-side. */
+  /** Slot index of the player to remove - the target token is resolved server-side. */
   targetSlotIndex: number;
 }
 

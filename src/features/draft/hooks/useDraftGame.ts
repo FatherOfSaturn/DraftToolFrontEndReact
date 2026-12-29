@@ -25,14 +25,14 @@ interface UseDraftGameResult {
    */
   /**
    * True when the local player has exhausted their packs AND the game is
-   * already in a terminal state (GAME_MERGED or GAME_COMPLETE) — meaning
+   * already in a terminal state (GAME_MERGED or GAME_COMPLETE) - meaning
    * they should go straight to the deck builder without waiting.
    */
   readyForDeckBuilder: boolean;
   packsExhausted: boolean;
   draftCard: (card: Card, doublePick: boolean) => Promise<void>;
   drafting: boolean;
-  /** Replace the full GameInfo in state — used after a successful merge poll. */
+  /** Replace the full GameInfo in state - used after a successful merge poll. */
   refreshGameInfo: () => Promise<void>;
 }
 
@@ -57,7 +57,7 @@ export function useDraftGame(gameID: string, playerName: string): UseDraftGameRe
       .catch((err) => {
         if (!cancelled) {
           // Keep the error so the page can offer a friendly retry, but never
-          // let a raw REST failure blank the board — toast instead.
+          // let a raw REST failure blank the board - toast instead.
           setError(describeDraftError(err));
           showToast("Couldn't load this draft. Please try again.");
         }
@@ -100,7 +100,7 @@ export function useDraftGame(gameID: string, playerName: string): UseDraftGameRe
   }, [player, gameInfo]);
 
   // The player has picked their last card AND the game is already in a
-  // terminal state — skip the waiting room, go straight to deck builder.
+  // terminal state - skip the waiting room, go straight to deck builder.
   const readyForDeckBuilder = useMemo(() => {
     if (!player || !gameInfo) return false;
     const terminal = gameInfo.gameState === 'GAME_MERGED' || gameInfo.gameState === 'GAME_COMPLETE';
@@ -187,12 +187,12 @@ export function useDraftGame(gameID: string, playerName: string): UseDraftGameRe
         // change (e.g. GAME_COMPLETE when both players finish).
         if (!doublePick && player.currentDraftPack + 1 >= player.cardPacks.length) {
           refreshGameInfo().catch(() => {
-            // Ignore — merge poller handles retries.
+            // Ignore - merge poller handles retries.
           });
         }
       } catch (err) {
         // Draft failures must not blank the board or rethrow into the click
-        // handler — surface a friendly toast and carry on.
+        // handler - surface a friendly toast and carry on.
         if (account && player && player.accountID && player.accountID !== account.accountID) {
           showToast('You cannot draft for other players while you are logged in.');
         } else {

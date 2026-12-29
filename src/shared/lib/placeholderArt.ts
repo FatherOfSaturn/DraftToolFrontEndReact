@@ -1,6 +1,6 @@
 /**
  * Generates a simple placeholder card image (a colored gradient with the
- * card's initials) as a data: URI SVG — used anywhere a card needs an
+ * card's initials) as a data: URI SVG - used anywhere a card needs an
  * `image_normal`/`image_small` but there's no real card art available
  * (no card database wired up yet). Extracted out of mockGameApi.ts so
  * the deck builder's decklist-import feature can build real Card

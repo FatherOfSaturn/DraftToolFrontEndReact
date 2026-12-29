@@ -13,7 +13,7 @@ function formatUsd(cents: number): string {
 }
 
 /**
- * Success page at /donate/thanks — Stripe redirects here with
+ * Success page at /donate/thanks - Stripe redirects here with
  * ?session_id=... only after a completed Hosted Checkout. Cancelling returns
  * to /donate and a declined card stays on Stripe's page, so arriving here
  * with a session_id means Stripe accepted the payment.

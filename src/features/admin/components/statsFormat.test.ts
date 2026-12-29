@@ -8,10 +8,10 @@ describe('formatStat', () => {
   });
 
   it('never throws on missing or malformed values', () => {
-    expect(formatStat(undefined)).toBe('—');
-    expect(formatStat(null)).toBe('—');
-    expect(formatStat(Number.NaN)).toBe('—');
-    expect(formatStat('not a number' as unknown as number)).toBe('—');
+    expect(formatStat(undefined)).toBe('-');
+    expect(formatStat(null)).toBe('-');
+    expect(formatStat(Number.NaN)).toBe('-');
+    expect(formatStat('not a number' as unknown as number)).toBe('-');
   });
 });
 
@@ -24,9 +24,9 @@ describe('formatCents', () => {
   });
 
   it('falls back for missing or malformed values', () => {
-    expect(formatCents(undefined)).toBe('$—');
-    expect(formatCents(null)).toBe('$—');
-    expect(formatCents(Number.NaN)).toBe('$—');
+    expect(formatCents(undefined)).toBe('$-');
+    expect(formatCents(null)).toBe('$-');
+    expect(formatCents(Number.NaN)).toBe('$-');
   });
 });
 

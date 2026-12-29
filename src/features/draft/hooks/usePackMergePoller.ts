@@ -23,7 +23,7 @@ interface UsePackMergePollerOptions {
  * draft-type variant) can opt in just by setting `active={true}`.
  *
  * Changing `gameID`, `onMerged`, or `onError` while polling is active
- * restarts the poller automatically — no manual cleanup needed by the
+ * restarts the poller automatically - no manual cleanup needed by the
  * caller.
  */
 export function usePackMergePoller({

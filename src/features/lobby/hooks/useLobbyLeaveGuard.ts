@@ -24,7 +24,7 @@ export function useLobbyLeaveGuard(
     const settledToken = token;
 
     function onBeforeUnload() {
-      // Best-effort — browser may or may not complete the request
+      // Best-effort - browser may or may not complete the request
       lobbyApi.leaveLobby(settledCode, settledToken);
     }
 
@@ -34,7 +34,7 @@ export function useLobbyLeaveGuard(
       window.removeEventListener('beforeunload', onBeforeUnload);
 
       // Only report a leave if the lobby is still waiting. When it flips to
-      // starting/started the game has begun — the cleanup fires on the way
+      // starting/started the game has begun - the cleanup fires on the way
       // into the draft board and must not "leave" the started lobby.
       if (!leftRef.current && statusRef.current === 'waiting') {
         lobbyApi.leaveLobby(settledCode, settledToken);

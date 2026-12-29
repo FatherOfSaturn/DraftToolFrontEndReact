@@ -50,7 +50,7 @@ export function parseDecklist(text: string): DecklistEntry[] {
   return entries;
 }
 
-/** Total card count across all entries — useful before you know real deck size. */
+/** Total card count across all entries - useful before you know real deck size. */
 export function totalCardCount(entries: DecklistEntry[]): number {
   return entries.reduce((sum, e) => sum + e.quantity, 0);
 }

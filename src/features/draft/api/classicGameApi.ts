@@ -32,7 +32,7 @@ const realClassicGameApi = {
     });
   },
 
-  /** POST /classic-game/{gameID}/draftCard/{cardID} — player identity via X-Player-Token */
+  /** POST /classic-game/{gameID}/draftCard/{cardID} - player identity via X-Player-Token */
   draftCard(gameID: string, cardID: string): Promise<Card> {
     return requestJson<Card>(
       `/classic-game/${segment(gameID)}/draftCard/${segment(cardID)}`,
@@ -40,7 +40,7 @@ const realClassicGameApi = {
     );
   },
 
-  /** GET /classic-game/{gameID}/draftCheck — player identity via X-Player-Token */
+  /** GET /classic-game/{gameID}/draftCheck - player identity via X-Player-Token */
   draftCheck(gameID: string): Promise<ClassicDraftCheckResponse> {
     return requestJson<ClassicDraftCheckResponse>(
       `/classic-game/${segment(gameID)}/draftCheck`,
@@ -48,7 +48,7 @@ const realClassicGameApi = {
     );
   },
 
-  /** GET /classic-game/{gameID}/draftData — player identity via X-Player-Token */
+  /** GET /classic-game/{gameID}/draftData - player identity via X-Player-Token */
   draftData(gameID: string): Promise<ClassicDraftDataResponse> {
     return requestJson<ClassicDraftDataResponse>(
       `/classic-game/${segment(gameID)}/draftData`,
@@ -56,7 +56,7 @@ const realClassicGameApi = {
     );
   },
 
-  /** GET /classic-game/fetchGameData/{gameID} — only returns data once GAME_COMPLETE (409 before that). */
+  /** GET /classic-game/fetchGameData/{gameID} - only returns data once GAME_COMPLETE (409 before that). */
   fetchGameData(gameID: string): Promise<ClassicGameInfo> {
     return requestJson<ClassicGameInfo>(`/classic-game/fetchGameData/${segment(gameID)}`);
   },

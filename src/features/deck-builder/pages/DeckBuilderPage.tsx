@@ -27,15 +27,15 @@ import type { Card } from '../../../shared/model/cardTypes';
  *  - The main grid shows either the decklist or the sideboard, chosen with
  *    the Decklist/Sideboard toggle in the filter header. Clicking a card in
  *    the grid moves it to the other collection, no staging/confirm step.
- *  - PoolSidebar's List/Sideboard/Analytics tabs are different views —
+ *  - PoolSidebar's List/Sideboard/Analytics tabs are different views -
  *    List shows the decklist, Sideboard shows cards moved out of it;
  *    clicking a Sideboard row moves the card back to the decklist.
  *  - PoolSidebar's Confirm Pick footer is omitted entirely.
  *
  * Two entry modes:
- *  - /deckbuilder/:gameID/:playerName  — seeds the pool from the player's
+ *  - /deckbuilder/:gameID/:playerName  - seeds the pool from the player's
  *    drafted cards fetched from the backend.
- *  - /deckbuilder                      — starts empty; user imports via the
+ *  - /deckbuilder                      - starts empty; user imports via the
  *    Import tab.
  */
 export function DeckBuilderPage() {
@@ -295,7 +295,7 @@ export function DeckBuilderPage() {
 }
 
 /** Groups a card list by name and formats it as "QTY Name" lines, one
- * per line, sorted alphabetically — the standard MTG decklist text
+ * per line, sorted alphabetically - the standard MTG decklist text
  * format. */
 function formatGroupAsLines(cards: Card[]): string[] {
   const counts = new Map<string, number>();

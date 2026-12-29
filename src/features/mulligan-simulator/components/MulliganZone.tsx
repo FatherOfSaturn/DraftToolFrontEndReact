@@ -77,7 +77,7 @@ export function MulliganZone({ hand, deckSize, librarySize, loading, onMulligan,
           <h2 className="font-display text-headline-md sm:text-headline-lg text-primary uppercase tracking-widest flex items-center gap-sm whitespace-nowrap">
             Opening Hand
             <span className="text-on-surface-variant font-label-sm text-label-sm normal-case tracking-normal">
-              — {hand.length} Card{hand.length === 1 ? '' : 's'}
+              - {hand.length} Card{hand.length === 1 ? '' : 's'}
             </span>
           </h2>
           <button
@@ -130,7 +130,7 @@ export function MulliganZone({ hand, deckSize, librarySize, loading, onMulligan,
       <div className="grid grid-cols-1 md:grid-cols-3 gap-md">
         <StatCard
           label="Avg. Card Cost"
-          value={avgCardCost > 0 ? avgCardCost.toFixed(1) : '—'}
+          value={avgCardCost > 0 ? avgCardCost.toFixed(1) : '-'}
           valueColor="text-secondary"
           hint="Excluding lands"
         />

@@ -1,16 +1,16 @@
 export interface StatsBarProps {
   playerName: string;
-  /** Pyramid only — omitting hides the partner block (and share link). */
+  /** Pyramid only - omitting hides the partner block (and share link). */
   partnerName?: string | null;
-  /** Pyramid only — omitting hides the extra-picks pill. */
+  /** Pyramid only - omitting hides the extra-picks pill. */
   doublePicksRemaining?: number;
-  /** Pyramid only — pack progress (used when cardsLeftToDraft is omitted). */
+  /** Pyramid only - pack progress (used when cardsLeftToDraft is omitted). */
   packsLeft?: number;
-  /** Pyramid only — pack progress total. */
+  /** Pyramid only - pack progress total. */
   packsTotal?: number;
-  /** Classic only — replaces "PACKS LEFT" with "CARDS LEFT TO DRAFT". */
+  /** Classic only - replaces "PACKS LEFT" with "CARDS LEFT TO DRAFT". */
   cardsLeftToDraft?: number;
-  /** Classic only — total cards this player will draft, for the progress bar. */
+  /** Classic only - total cards this player will draft, for the progress bar. */
   cardsToDraftTotal?: number;
   gameID: string;
 }
@@ -57,7 +57,7 @@ export function StatsBar({
             <div className="hidden md:flex items-center gap-xs">
               <span className="text-on-surface-variant font-label-sm text-label-sm">PARTNER:</span>
               <span className="text-tertiary font-label-md text-label-md uppercase tracking-wider">
-                {partnerName ?? '—'}
+                {partnerName ?? '-'}
               </span>
               {partnerName && (
                 <button

@@ -22,7 +22,7 @@ interface EditableCellProps {
   truncate?: boolean;
 }
 
-function EditableCell({ value, onSave, emptyFallback = '—', truncate }: EditableCellProps) {
+function EditableCell({ value, onSave, emptyFallback = '-', truncate }: EditableCellProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const inputRef = useRef<HTMLInputElement>(null);

@@ -115,7 +115,7 @@ export const supportApi = {
     return requestJson<SupportRequest[]>('/support/').then((data) => data.map(normalizeSupportRequest));
   },
 
-  /** Public backlog — anonymous-safe, no PII. See backend /support/public. */
+  /** Public backlog - anonymous-safe, no PII. See backend /support/public. */
   getPublic(): Promise<PublicSupportRequest[]> {
     return requestJson<PublicSupportRequest[]>('/support/public').then((data) =>
       data.map((req) => normalizeSupportRequest(req as SupportRequest))

@@ -105,7 +105,7 @@ describe('DonationSection', () => {
     // Empty input falls back to the selected ($5) preset, which is valid,
     // so it is the one value that leaves Donate enabled.
     // Note: browsers reject letters in a type="number" input, so typing
-    // "abc" leaves the field empty — which falls back to the selected
+    // "abc" leaves the field empty - which falls back to the selected
     // preset ($5, valid) exactly like the reference implementation, and
     // Donate stays enabled.
     const invalidValues = ['0', '0.50', '1000.01'];

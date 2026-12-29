@@ -198,7 +198,7 @@ export function useLobbyConnection({
           setMode('connecting');
           if (!sawSnapshot || attempt >= 1) {
             enablePollingFallback();
-            setWsError('Live updates unavailable — using polling.');
+            setWsError('Live updates unavailable. Using polling.');
           }
           scheduleReconnect();
         };

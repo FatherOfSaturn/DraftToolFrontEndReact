@@ -24,7 +24,7 @@ export interface DraftBoardViewProps {
   /** Called for both staged confirm-picks and direct (double-click) picks. */
   onDraft: (card: Card, doublePick: boolean) => Promise<void>;
   /**
-   * Pyramid only — when omitted the extra-pick FAB is hidden entirely
+   * Pyramid only - when omitted the extra-pick FAB is hidden entirely
    * (used by classic draft, which has no double picks).
    */
   canDoublePick?: boolean;
@@ -64,7 +64,7 @@ export function DraftBoardView({
   );
 
   // A ref (not state) guard against confirmPick firing twice in quick
-  // succession — see original comment in previous version for details.
+  // succession - see original comment in previous version for details.
   const confirmingRef = useRef(false);
 
   function stageCard(card: Card) {

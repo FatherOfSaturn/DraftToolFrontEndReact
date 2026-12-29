@@ -39,7 +39,7 @@ export interface LobbyApi {
 }
 
 const realLobbyApi: LobbyApi = {
-  /** POST /lobby — returns the lobby plus the host's own playerToken (201). */
+  /** POST /lobby - returns the lobby plus the host's own playerToken (201). */
   createLobby(req: CreateLobbyRequest): Promise<JoinLobbyResponse> {
     return requestJson<JoinLobbyResponse>('/lobby', {
       method: 'POST',
@@ -92,7 +92,7 @@ const realLobbyApi: LobbyApi = {
     }).then(normalizeLobbyInfo);
   },
 
-  /** GET /lobby — public directory of waiting lobbies (newest first, max 100). */
+  /** GET /lobby - public directory of waiting lobbies (newest first, max 100). */
   listLobbies({ draftType, availableOnly, limit = 100 }: ListLobbiesParams = {}): Promise<
     LobbySummary[]
   > {
@@ -106,7 +106,7 @@ const realLobbyApi: LobbyApi = {
     );
   },
 
-  /** POST /lobby/{code}/ws-ticket — single-use ticket for the lobby socket. */
+  /** POST /lobby/{code}/ws-ticket - single-use ticket for the lobby socket. */
   createWsTicket(lobbyCode: string, playerToken: string): Promise<WsTicketResponse> {
     return requestJson<WsTicketResponse>(`/lobby/${segment(lobbyCode)}/ws-ticket`, {
       method: 'POST',

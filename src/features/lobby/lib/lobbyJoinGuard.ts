@@ -58,7 +58,7 @@ export function findMyPlayer(
   return undefined;
 }
 
-/** True when a lobby lists the same account more than once — a backend that
+/** True when a lobby lists the same account more than once - a backend that
  * failed to dedup let the join through. */
 export function hasDuplicateAccount(lobby: LobbyInfo, accountID: string | null): boolean {
   return !!accountID && lobby.players.filter((p) => p.accountID === accountID).length > 1;

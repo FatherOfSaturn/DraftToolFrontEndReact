@@ -2,7 +2,7 @@ export interface AdminCheck {
   isAdmin: boolean;
 }
 
-/** GET /admin/stats/donations — both figures are integer cents. */
+/** GET /admin/stats/donations - both figures are integer cents. */
 export interface DonationStats {
   totalDonatedCents: number;
   currentMonthlyCents: number;

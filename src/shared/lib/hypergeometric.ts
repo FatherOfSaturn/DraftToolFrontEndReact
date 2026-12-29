@@ -1,7 +1,7 @@
 /**
  * Hypergeometric distribution helpers for "what's the chance of drawing
  * at least K of a category in N draws from a deck of size D containing
- * K_total copies of that category" — the standard MTG draw-probability
+ * K_total copies of that category" - the standard MTG draw-probability
  * question.
  *
  * All functions are pure and deck-shape-agnostic: they take plain numbers,
@@ -10,7 +10,7 @@
  */
 
 /** log(n!) via the Lanczos approximation of log-gamma, for numerically
- * stable factorials/combinations on decks with hundreds of cards —
+ * stable factorials/combinations on decks with hundreds of cards -
  * naive factorials overflow well before a 99-card Commander deck. */
 function logGamma(x: number): number {
   const g = 7;
@@ -35,7 +35,7 @@ function logFactorial(n: number): number {
   return logGamma(n + 1);
 }
 
-/** log(nCr) — log of "n choose r", 0 if r is out of range. */
+/** log(nCr) - log of "n choose r", 0 if r is out of range. */
 function logChoose(n: number, r: number): number {
   if (r < 0 || r > n) return -Infinity;
   if (r === 0 || r === n) return 0;
@@ -65,7 +65,7 @@ export function hypergeometricPMF(
 }
 
 /**
- * P(X >= atLeast) — the question players actually ask ("what's my chance
+ * P(X >= atLeast) - the question players actually ask ("what's my chance
  * of having at least 2 lands in my opening 7").
  */
 export function hypergeometricAtLeast(
@@ -81,12 +81,12 @@ export function hypergeometricAtLeast(
   for (let k = atLeast; k <= maxK; k++) {
     total += hypergeometricPMF(populationSize, successStates, draws, k);
   }
-  // Clamp for float drift — sums of many small probabilities can creep
+  // Clamp for float drift - sums of many small probabilities can creep
   // slightly past 1 or below 0 at the edges.
   return Math.min(1, Math.max(0, total));
 }
 
-/** P(X <= atMost) — e.g. "chance of mana screw" (fewer than N lands). */
+/** P(X <= atMost) - e.g. "chance of mana screw" (fewer than N lands). */
 export function hypergeometricAtMost(
   populationSize: number,
   successStates: number,

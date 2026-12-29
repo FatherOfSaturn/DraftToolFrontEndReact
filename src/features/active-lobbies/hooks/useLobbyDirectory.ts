@@ -155,7 +155,7 @@ export function useLobbyDirectory(): UseLobbyDirectoryResult {
         setMode((current) => (current === 'polling' ? current : 'connecting'));
         if (!sawSnapshot || attempt >= 1) {
           enablePolling();
-          setError('Live lobby updates unavailable — refreshing periodically.');
+          setError('Live lobby updates unavailable. Refreshing periodically.');
         }
         scheduleReconnect();
       };

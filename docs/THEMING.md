@@ -33,7 +33,7 @@ font is used, add it to the Google Fonts link in `index.html`.
   (`text-success`, `bg-success`, with `/80` style opacity modifiers as needed).
 - Themed surfaces use `text-on-surface` for headings and body text.
 - Helpers like `glass-panel` and `shadow-[0_0_30px_var(--glow-*)]` are
-  theme-aware — prefer them over raw shadows.
+  theme-aware - prefer them over raw shadows.
 
 ## Intentional exceptions (do not theme)
 
@@ -41,7 +41,7 @@ font is used, add it to the Google Fonts link in `index.html`.
 - Mana symbol colors and data-viz palettes (they carry semantic meaning).
 - Scrim/overlay backdrops (`bg-black/40`), and `text-white` text sitting on a
   forced-dark scrim (e.g. the Mulligan Simulator's Library label over
-  `from-black/80`) — that background is black in every theme.
+  `from-black/80`) - that background is black in every theme.
 - Color filter pips in the card-workspace filter panel: fixed deep-vibrant
   palette (`blue-600`, `red-600`, `green-700`, ...) so they stay legible in
   both dark and light themes.

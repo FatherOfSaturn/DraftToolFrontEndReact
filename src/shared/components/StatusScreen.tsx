@@ -8,7 +8,7 @@ export interface StatusScreenProps {
 
 /**
  * A centered, full-viewport message used for a page's loading/error/empty
- * states — e.g. "Loading draft…" or "Something went wrong: …". Shared by
+ * states - e.g. "Loading draft…" or "Something went wrong: …". Shared by
  * DraftPage and DeckBuilderPage, which previously each defined the same
  * markup independently (DraftPage as a local `FullScreenMessage`
  * component, DeckBuilderPage inline).

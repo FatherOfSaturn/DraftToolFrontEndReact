@@ -30,7 +30,7 @@ export function FindGameSection({ onEnterDraft, mode = 'pyramid' }: FindGameSect
     // Classic draft data requires the caller's X-Player-Token (only issued on
     // lobby join), so an in-progress game can't be validated by name here.
     // The public fetchGameData endpoint returns the game only once it's
-    // complete — use it to confirm the player existed.
+    // complete - use it to confirm the player existed.
     const info = await classicGameApi.fetchGameData(gameID);
     const matchesPlayer = info.players.some((p) => p.playerName === name);
     if (!matchesPlayer) {
@@ -65,7 +65,7 @@ export function FindGameSection({ onEnterDraft, mode = 'pyramid' }: FindGameSect
         try {
           await joinBurnGame(gameID, name);
         } catch (err) {
-          // Not a burn game — fall back to the pyramid lookup so a pyramid
+          // Not a burn game - fall back to the pyramid lookup so a pyramid
           // game entered here still works.
           if (err instanceof ApiError && err.status === 404) {
             await joinPyramidGame(gameID, name);
@@ -77,7 +77,7 @@ export function FindGameSection({ onEnterDraft, mode = 'pyramid' }: FindGameSect
         try {
           await joinClassicGame(gameID, name);
         } catch (err) {
-          // Not a classic game — fall back to the pyramid lookup so a
+          // Not a classic game - fall back to the pyramid lookup so a
           // pyramid game entered here still works.
           if (err instanceof ApiError && err.status === 404) {
             await joinPyramidGame(gameID, name);

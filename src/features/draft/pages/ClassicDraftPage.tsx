@@ -93,7 +93,7 @@ export function ClassicDraftPage({ gameID, playerName }: ClassicDraftPageProps) 
           <div className="h-10 w-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
           <p className="text-body-lg font-medium">Waiting for your next pack to arrive…</p>
           <p className="text-body-sm text-on-surface-variant/70">
-            The pack is being passed to the next seat — the board updates automatically.
+            The pack is being passed to the next seat. The board updates automatically.
           </p>
         </div>
       }

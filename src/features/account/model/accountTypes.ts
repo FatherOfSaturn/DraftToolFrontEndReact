@@ -1,10 +1,10 @@
 // These mirror org.magic.accountService.api. Keep backend field names unchanged.
 export interface Account {
   accountID: string;
-  /** Never serialized by the backend (@JsonIgnore) — always undefined in responses. */
+  /** Never serialized by the backend (@JsonIgnore) - always undefined in responses. */
   email?: string;
   displayName: string;
-  /** Never serialized by the backend (@JsonIgnore) — always undefined in responses. */
+  /** Never serialized by the backend (@JsonIgnore) - always undefined in responses. */
   googleSub?: string;
   deckIDs: string[];
   /** True after a logged-in donation; null before any donation. */

@@ -89,7 +89,7 @@ Recommended sources, in order:
 1. A client-supplied `config.cubeName` (the frontend does not send one today, so
    this becomes useful if a cube-name field is added to lobby creation).
 2. Cube metadata already resolved by the backend when a cube is downloaded.
-3. `null` — do not perform an external CubeCobra lookup for every directory
+3. `null` - do not perform an external CubeCobra lookup for every directory
    list or every directory event.
 
 Example summary JSON:

@@ -10,7 +10,7 @@ const TYPE_OPTIONS: { value: SupportType; label: string }[] = [
   { value: 'misc_support', label: 'Miscellaneous Support' },
 ];
 
-/** Client-side limits mirroring the backend validation (UX only — the
+/** Client-side limits mirroring the backend validation (UX only - the
  * backend is the real enforcement). */
 const TITLE_MAX = 200;
 const DESCRIPTION_MAX = 5000;
@@ -38,7 +38,7 @@ const INVALID_TURNSTILE_TOKEN = 'invalid-turnstile-token';
 const MISSING_TURNSTILE_TOKEN = 'missing-turnstile-token';
 
 /**
- * User-facing submit error messages. Deliberately generic — never reveal
+ * User-facing submit error messages. Deliberately generic - never reveal
  * which anti-spam check failed.
  */
 function getSubmitErrorMessage(err: unknown): string {

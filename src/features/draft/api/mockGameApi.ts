@@ -11,7 +11,7 @@ import { placeholderArt, type ArtFrameKey } from '../../../shared/lib/placeholde
  * This is intentionally simple: a handful of generated packs per player,
  * basic pick/double-pick bookkeeping, and a fake latency on every call so
  * loading states are visible. It does not try to replicate real draft
- * balance or card pool logic — it's a development aid, not a game engine.
+ * balance or card pool logic - it's a development aid, not a game engine.
  *
  * Card art comes from lib/placeholderArt.ts (shared with the deck
  * builder's decklist-import feature) rather than a local copy, so there's
@@ -88,7 +88,7 @@ function randomPack(size = 10): Card[] {
   return picks.map(mkCard);
 }
 
-/** Shared mock pack generator — used by both the pyramid and classic mock backends. */
+/** Shared mock pack generator - used by both the pyramid and classic mock backends. */
 export function createRandomPack(size = 10): Card[] {
   return randomPack(size);
 }
@@ -177,7 +177,7 @@ export const mockGameApi = {
       }
     }
     // Return a deep copy, never the live object stored in mockGames.
-    // draftCard() below mutates that live object directly — if callers
+    // draftCard() below mutates that live object directly - if callers
     // got the same reference back, the caller's "immutable" state
     // updates (e.g. useDraftGame's setGameInfo) would be appending onto
     // an object that's already been mutated by a previous draftCard

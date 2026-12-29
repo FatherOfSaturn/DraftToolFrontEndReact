@@ -42,7 +42,7 @@ export const MAX_UNIQUE_NAMES_TO_FETCH = 200;
  * Resolves a pasted decklist into real Card objects by looking up each
  * unique card name via the backend Scryfall batch API. Basic lands are
  * resolved locally (no API call). Quantity handling is done entirely
- * on the frontend — the API returns one Card per unique name, and we
+ * on the frontend - the API returns one Card per unique name, and we
  * duplicate it N times based on the quantity in the decklist.
  */
 export async function importDecklist(text: string): Promise<ImportDecklistResult> {

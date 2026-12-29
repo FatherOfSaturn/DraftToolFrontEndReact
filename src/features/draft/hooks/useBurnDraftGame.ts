@@ -27,16 +27,16 @@ interface UseBurnDraftGameResult {
   cardsBurnedPerPack: number;
   remainderPolicy: BurnRemainderPolicy;
   /**
-   * True while the player has no pickable pack and the game hasn't completed —
+   * True while the player has no pickable pack and the game hasn't completed -
    * the window where draftCheck should be polled for the next pack.
    */
   waitingForPack: boolean;
-  /** True once the backend reports GAME_COMPLETE — go to the deck builder. */
+  /** True once the backend reports GAME_COMPLETE - go to the deck builder. */
   readyForDeckBuilder: boolean;
   committing: boolean;
   /** Commit the selected draft + burn cards for this turn. Resolves true on success. */
   commitTurn: (draftCards: Card[], burnCards: Card[]) => Promise<boolean>;
-  /** Re-fetch draftData — used by the poller when a new pack is available. */
+  /** Re-fetch draftData - used by the poller when a new pack is available. */
   refresh: () => Promise<void>;
 }
 
@@ -130,7 +130,7 @@ export function useBurnDraftGame(gameID: string, playerName: string): UseBurnDra
         await load();
         return true;
       } catch (err) {
-        // Turn failures must not blank the board — surface a friendly toast.
+        // Turn failures must not blank the board - surface a friendly toast.
         showToast(describeDraftError(err));
         return false;
       } finally {

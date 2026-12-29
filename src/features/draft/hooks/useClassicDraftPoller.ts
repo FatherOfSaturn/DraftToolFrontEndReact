@@ -13,7 +13,7 @@ interface UseClassicDraftPollerOptions {
   /** How often to poll in milliseconds. Defaults to 3 000. */
   intervalMs?: number;
   /**
-   * Called when draftCheck reports `canDraft: true` — the caller should
+   * Called when draftCheck reports `canDraft: true` - the caller should
    * re-fetch draftData to pull the newly passed pack.
    */
   onCanDraft: () => void | Promise<void>;

@@ -13,7 +13,7 @@ Status key: **P0** = must fix before public use · **P1** = should fix soon · *
 
 | # | Issue | Severity | Where |
 |---|-------|----------|-------|
-| 1 | No real session: any caller who knows an `accountID` is treated as that user | **P0 — IDOR** | All `/account/*`, `/admin/*`, `/game/*/{accountID}/*` |
+| 1 | No real session: any caller who knows an `accountID` is treated as that user | **P0 - IDOR** | All `/account/*`, `/admin/*`, `/game/*/{accountID}/*` |
 | 2 | Admin endpoints callable by anyone | **P0** | `DELETE /game/end/admin/delete/*` |
 | 3 | `GET /support/` returns all users' tickets + contact emails to anonymous callers | **P0** | `GET /support/` |
 | 4 | `playerToken` sent as a URL query parameter (logged by proxies/browsers) | **P1** | `GET /lobby/{code}` |
@@ -57,7 +57,7 @@ known `accountID` can read and mutate that user's data (Insecure Direct Object R
 
    Backwards-compatible intermediate step (acceptable short-term): keep the current
    paths but **validate** that the path `accountID` equals the authenticated principal's
-   `accountID`; return `403` on mismatch. Do not rely on this forever — path-embedded
+   `accountID`; return `403` on mismatch. Do not rely on this forever - path-embedded
    identity is an IDOR magnet.
 
 ### Session details
@@ -85,7 +85,7 @@ be the enforcement point.
 |----------|-----|
 | `DELETE /game/end/admin/delete/{gameID}` | Deletes any game |
 | `DELETE /game/end/admin/delete/random/{gameState}` | Bulk-deletes games |
-| `GET /admin/check/{accountID}` | Exposes admin status (allow for any authenticated user — needed to render the nav) |
+| `GET /admin/check/{accountID}` | Exposes admin status (allow for any authenticated user - needed to render the nav) |
 | `GET /admin/{accountID}/stats/donations` | Financial data |
 | `GET /admin/{accountID}/stats/drafts/{draftType}` | Cross-user analytics |
 | `GET /support/` | Returns all tickets + PII (see §4) |
@@ -232,19 +232,19 @@ Configure Quarkus to not log request bodies:
   present in the frontend repo's git history (commit `b68be85`). A client ID is not a
   password, but rotation removes the stale copy from active use.
 - All secrets (Google client ID/secret, session-store credentials, admin emails) must be
-  injected via environment variables / a secrets manager — never hardcoded and never
+  injected via environment variables / a secrets manager - never hardcoded and never
   baked into images.
 - The Google client **secret** (if the backend calls Google APIs server-side) must exist
   only in the backend environment, never the frontend build.
 
 ---
 
-## 10. Transport & Headers (P2 — mostly done)
+## 10. Transport & Headers (P2 - mostly done)
 
 - TLS is terminated by Caddy (`pyramiddraft.xyz`); the backend and nginx should refuse
   plain HTTP in production or rely on `X-Forwarded-Proto` from the trusted proxy.
 - HSTS, CSP, `X-Content-Type-Options`, and `X-Frame-Options` are already emitted by the
-  frontend's nginx layer — do not duplicate conflicting headers at the backend.
+  frontend's nginx layer - do not duplicate conflicting headers at the backend.
 - Ensure the backend trusts `X-Forwarded-For` only from the proxy, so spoofed headers
   cannot bypass any IP-based rate limits.
 
@@ -283,7 +283,7 @@ same release, in lockstep:
 
 Verified against the frontend source: the backend changes in §2, §5 and the kick change
 are all **breaking** for the current frontend. The frontend rework is blocked on these
-answers — please confirm each before the API work is considered done:
+answers - please confirm each before the API work is considered done:
 
 | # | Question | Why it blocks | Frontend dependency |
 |---|----------|---------------|---------------------|
@@ -292,7 +292,7 @@ answers — please confirm each before the API work is considered done:
 | Q3 | Does `GET /support/public` exist yet? | The public backlog must switch from `/support/`; until then it will 401/403. | `FeatureBacklog.tsx` (line 33) |
 | Q4 | Did lobby polling also move the token out of the query string (`?playerToken=` → `X-Lobby-Token`)? The note only covered draft endpoints. | Spec §5 is not done until this is confirmed. | `lobbyApi.pollLobby` (line 61) |
 | Q5 | For `X-Player-Token` on draft endpoints: what is the exact header name, and where does the frontend obtain the per-game player token? | Draft calls currently key identity on `playerName`/`accountID` in the URL path; the frontend only holds the **lobby** `playerToken` in sessionStorage. | `gameApi.ts`, `classicGameApi.ts` |
-| Q6 | Kick (blocker): which option is chosen — (a) backend returns a kick token for each target player in the host's lobby response, or (b) `kick` accepts the target's `slotIndex`/`accountID` plus host identity and resolves authorization server-side? | `@JsonIgnore` on `LobbyPlayer.playerToken` makes the current kick flow impossible (target token is `undefined`). | `lobbyTypes.ts`, `LobbyView.tsx`, `DraftSetupPage.tsx` |
+| Q6 | Kick (blocker): which option is chosen - (a) backend returns a kick token for each target player in the host's lobby response, or (b) `kick` accepts the target's `slotIndex`/`accountID` plus host identity and resolves authorization server-side? | `@JsonIgnore` on `LobbyPlayer.playerToken` makes the current kick flow impossible (target token is `undefined`). | `lobbyTypes.ts`, `LobbyView.tsx`, `DraftSetupPage.tsx` |
 | Q7 | Is the login response shape exactly `{account, jwt, expiresIn}` (field names)? | `accountApi.login` currently returns the raw `Account`; it must unwrap the wrapper. | `accountApi.login` |
 
 Once Q1–Q7 are answered, the frontend changes are: `httpClient` adds

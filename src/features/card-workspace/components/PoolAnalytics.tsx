@@ -33,7 +33,7 @@ function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
 /** SVG path d-attribute for a pie slice from startAngle to endAngle. */
 function arcPath(cx: number, cy: number, r: number, startAngle: number, endAngle: number): string {
   if (endAngle - startAngle >= 359.99) {
-    // Full circle — two half-arcs
+    // Full circle - two half-arcs
     const mid = startAngle + 180;
     const s = polarToCartesian(cx, cy, r, startAngle);
     const m = polarToCartesian(cx, cy, r, mid);

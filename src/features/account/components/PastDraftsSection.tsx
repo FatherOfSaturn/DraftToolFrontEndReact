@@ -136,7 +136,7 @@ function DraftCard({
         </button>
         <button
           className="flex-shrink-0 text-label-sm text-primary bg-primary/10 hover:bg-primary/20 border border-primary/20 px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all"
-          title={`${card.gameID} — Click to copy`}
+          title={`${card.gameID} (Click to copy)`}
           onClick={() => copyToClipboard(card.gameID)}
         >
           <span className="material-symbols-outlined text-[14px]">content_copy</span>

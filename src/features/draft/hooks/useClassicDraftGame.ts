@@ -20,15 +20,15 @@ interface UseClassicDraftGameResult {
   cardsDraftedCount: number;
   /**
    * True while the player has no pickable pack (activeCardPacks is empty)
-   * and the game hasn't completed — the window where draftCheck should be
+   * and the game hasn't completed - the window where draftCheck should be
    * polled for the next pack / generation.
    */
   waitingForPack: boolean;
-  /** True once the backend reports GAME_COMPLETE — go to the deck builder. */
+  /** True once the backend reports GAME_COMPLETE - go to the deck builder. */
   readyForDeckBuilder: boolean;
   drafting: boolean;
   draftCard: (card: Card) => Promise<void>;
-  /** Re-fetch draftData — used by the poller when a new pack is available. */
+  /** Re-fetch draftData - used by the poller when a new pack is available. */
   refresh: () => Promise<void>;
 }
 
@@ -104,12 +104,12 @@ export function useClassicDraftGame(gameID: string, playerName: string): UseClas
         if (drafted.cardID !== card.cardID) {
           throw new Error('Card drafted on backend did not match the card requested.');
         }
-        // The pack (or a fresh one) is now held by another seat — pull the
+        // The pack (or a fresh one) is now held by another seat - pull the
         // authoritative draftData so our active queue reflects reality.
         await load();
       } catch (err) {
         // Draft failures must not blank the board or rethrow into the click
-        // handler — surface a friendly toast and carry on.
+        // handler - surface a friendly toast and carry on.
         showToast(describeDraftError(err));
       } finally {
         setDrafting(false);

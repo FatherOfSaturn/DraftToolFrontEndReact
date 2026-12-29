@@ -133,7 +133,7 @@ If lobby WebSockets return `403` in production, set the backend's
 `LOBBY_WS_ALLOWED_ORIGINS=https://pyramiddraft.xyz`. The backend does not infer
 the public origin: behind a TLS-terminating proxy it sees plain HTTP, so an
 explicit entry is required. Also make sure the reverse proxy in front of the
-frontend forwards `/ws/` to the backend — see
+frontend forwards `/ws/` to the backend - see
 [the WebSocket 403 troubleshooting notes](./docs/ws-403-nginx-troubleshooting.md).
 
 ## Current Data Boundaries

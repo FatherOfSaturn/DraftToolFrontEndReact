@@ -119,7 +119,7 @@ export function InsightsPane({
             </div>
             <div className="p-md bg-primary/10 rounded-lg border border-primary/20 flex flex-col items-center">
               <span className="text-primary font-display text-display leading-tight">
-                {deckSize === 0 ? '—' : `${(wellResult * 100).toFixed(1)}%`}
+                {deckSize === 0 ? '-' : `${(wellResult * 100).toFixed(1)}%`}
               </span>
               <span className="text-xs font-label-sm text-on-surface-variant">Probability Result</span>
             </div>

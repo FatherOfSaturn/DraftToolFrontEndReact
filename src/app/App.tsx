@@ -38,7 +38,7 @@ import { ThemeProvider } from '../shared/theme/ThemeContext';
  *   /draft/:gameID/:playerName     DraftPage (the live draft board), via DraftRouteWrapper
  *   /classic-draft/:gameID/:playerName   ClassicDraftPage (the classic draft board), via ClassicDraftRouteWrapper
  *   /burn-draft/:gameID/:playerName      BurnDraftPage (the burn draft board), via BurnDraftRouteWrapper
- *   /deckbuilder/:gameID?/:playerName?   DeckBuilderPage (params optional — see its own docs)
+ *   /deckbuilder/:gameID?/:playerName?   DeckBuilderPage (params optional - see its own docs)
  *   /account                       AccountPage
  *   /donate                        DonatePage (also the Stripe cancel URL target)
  *   /donate/thanks                 DonationThanksPage (Stripe success redirect, ?session_id=...)
@@ -48,7 +48,7 @@ import { ThemeProvider } from '../shared/theme/ThemeContext';
  *
  * The three *Route wrapper functions below exist only so their pages can
  * take a plain callback prop (onSelectRitual, onEnterDraft, etc.)
- * instead of depending on react-router directly — keeps those page
+ * instead of depending on react-router directly - keeps those page
  * components easier to reuse or test outside a router.
  */
 export function App() {

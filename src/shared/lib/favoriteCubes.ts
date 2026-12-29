@@ -10,7 +10,7 @@ export const FAVORITE_CUBES: FavoriteCube[] = [
   {
     cubeID: 'InnistradInspired',
     name: 'Innistrad Inspired Cube',
-    description: 'My personal cube — My attempt at making a cube around the main spookies of innistrad.',
+    description: 'My personal cube - My attempt at making a cube around the main spookies of innistrad.',
     icon: 'auto_stories',
   },
   {

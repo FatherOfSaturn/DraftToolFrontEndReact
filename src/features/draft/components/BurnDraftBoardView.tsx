@@ -99,7 +99,7 @@ export function BurnDraftBoardView({
     }
   }, [currentPack]);
 
-  // A turn with no burn quota can't be burned — keep the user in draft mode.
+  // A turn with no burn quota can't be burned - keep the user in draft mode.
   useEffect(() => {
     if (turnPlan.burn === 0 && mode === 'burn') setMode('draft');
   }, [turnPlan.burn, mode]);

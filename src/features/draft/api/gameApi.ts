@@ -6,7 +6,7 @@ import { getLobbyPlayerToken } from '../../../shared/api/sessionToken';
 import { mockGameApi } from './mockGameApi';
 
 // Set VITE_USE_MOCK_API=true in your .env to run the whole frontend
-// against an in-memory fake backend — no Java server required. Every
+// against an in-memory fake backend - no Java server required. Every
 // page (Home, Setup, Draft board) works identically either way, since
 // they only ever call the gameApi object below, never fetch() directly.
 const USE_MOCK = env.useMockGameApi;
@@ -14,7 +14,7 @@ const USE_MOCK = env.useMockGameApi;
 if (USE_MOCK && import.meta.env?.DEV) {
   // eslint-disable-next-line no-console
   console.info(
-    '%c[mock-api] VITE_USE_MOCK_API=true — using in-memory fake backend, no real network calls will be made.',
+    '%c[mock-api] VITE_USE_MOCK_API=true: using in-memory fake backend, no real network calls will be made.',
     'color: #d4a843; font-weight: bold;'
   );
 }
@@ -42,7 +42,7 @@ const realGameApi = {
     });
   },
 
-  /** POST /game/{gameID}/draftCard/{packNumber}/{cardID}?doublePick= — player identity via X-Player-Token */
+  /** POST /game/{gameID}/draftCard/{packNumber}/{cardID}?doublePick= - player identity via X-Player-Token */
   draftCard(
     gameID: string,
     packNumber: number,
@@ -55,12 +55,12 @@ const realGameApi = {
     );
   },
 
-  /** GET /game/merge/{gameID} — null if not ready yet */
+  /** GET /game/merge/{gameID} - null if not ready yet */
   triggerPackMergeAndSwap(gameID: string): Promise<GameStatusMessage | null> {
     return requestJson<GameStatusMessage | null>(`/game/merge/${segment(gameID)}`);
   },
 
-  /** GET /game/end/{gameID} — null if not ready yet */
+  /** GET /game/end/{gameID} - null if not ready yet */
   endGame(gameID: string): Promise<GameStatusMessage | null> {
     return requestJson<GameStatusMessage | null>(`/game/end/${segment(gameID)}`);
   },

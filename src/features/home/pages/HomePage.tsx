@@ -7,7 +7,7 @@ import creatorPortrait from '../../../shared/assets/CreatorPortrait.png';
 
 /**
  * Marketing/landing page. Newsletter signup and the footer's social/scroll
- * links are intentionally inert placeholders — there's no backend support
+ * links are intentionally inert placeholders - there's no backend support
  * for them yet. Donation tiers link to /donate.
  */
 export function HomePage() {
@@ -162,7 +162,7 @@ function FavoriteCubesSection() {
           </span>
           <h3 className="font-display text-headline-lg text-on-surface mb-xs">Favorite Cubes</h3>
           <p className="font-body-md text-on-surface-variant max-w-2xl mx-auto">
-            Cubes that are personal favorites — friends of mine, or my own. I love playing all kinds of Magic but these I find particularly enjoyable to draft.
+            Cubes that are personal favorites: friends of mine, or my own. I love playing all kinds of Magic but these I find particularly enjoyable to draft.
           </p>
         </div>
 
@@ -209,11 +209,11 @@ function DataPrivacySection() {
             <ul className="space-y-3 text-on-surface-variant font-body-md">
               <li className="flex items-start gap-sm">
                 <span className="material-symbols-outlined text-primary text-sm mt-0.5">check_circle</span>
-                <span><strong className="text-on-surface">Google account info</strong> (email, name, avatar) if you sign in via Google OAuth — we never see your password</span>
+                <span><strong className="text-on-surface">Google account info</strong> (email, name, avatar) if you sign in via Google OAuth. We never see your password</span>
               </li>
               <li className="flex items-start gap-sm">
                 <span className="material-symbols-outlined text-primary text-sm mt-0.5">check_circle</span>
-                <span><strong className="text-on-surface">Draft data</strong> — cube used, packs opened, picks made, and final deck lists</span>
+                <span><strong className="text-on-surface">Draft data</strong>: cube used, packs opened, picks made, and final deck lists</span>
               </li>
               <li className="flex items-start gap-sm">
                 <span className="material-symbols-outlined text-primary text-sm mt-0.5">check_circle</span>
@@ -221,7 +221,7 @@ function DataPrivacySection() {
               </li>
               <li className="flex items-start gap-sm">
                 <span className="material-symbols-outlined text-primary text-sm mt-0.5">check_circle</span>
-                <span><strong className="text-on-surface">Basic analytics</strong> — page visits, draft types used, aggregate usage patterns</span>
+                <span><strong className="text-on-surface">Basic analytics</strong>: page visits, draft types used, aggregate usage patterns</span>
               </li>
             </ul>
           </div>
@@ -253,7 +253,7 @@ function DataPrivacySection() {
         </div>
 
         <p className="text-center text-on-surface-variant font-body-sm mt-lg max-w-2xl mx-auto">
-          I don't sell or share your personal data. Google OAuth is used only for authentication — I request the minimum scope needed, I do NOT even want your data as I feel it makes more work for me to protect it.
+          I don't sell or share your personal data. Google OAuth is used only for authentication. I request the minimum scope needed, I do NOT even want your data as I feel it makes more work for me to protect it.
         </p>
       </div>
     </section>

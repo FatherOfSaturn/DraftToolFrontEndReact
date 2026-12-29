@@ -55,7 +55,7 @@ describe('playerProgressLabel', () => {
   });
 
   it('handles zero-total games', () => {
-    expect(playerProgressLabel(0, 0, false)).toBe('—');
+    expect(playerProgressLabel(0, 0, false)).toBe('-');
   });
 });
 
@@ -67,7 +67,7 @@ describe('playerProgressColor', () => {
   });
 });
 
-describe('buildDraftCardItem — pyramid', () => {
+describe('buildDraftCardItem - pyramid', () => {
   const game = entry({
     gameType: 'pyramid',
     players: [
@@ -117,7 +117,7 @@ describe('buildDraftCardItem — pyramid', () => {
   });
 });
 
-describe('buildDraftCardItem — classic', () => {
+describe('buildDraftCardItem - classic', () => {
   it('uses 1-based pack progress and classic continue/draftboard actions', () => {
     const inProgress = buildDraftCardItem(
       entry({
@@ -163,7 +163,7 @@ describe('buildDraftCardItem — classic', () => {
   });
 });
 
-describe('buildDraftCardItem — current player detection', () => {
+describe('buildDraftCardItem - current player detection', () => {
   it('matches by accountID when both sides have one', () => {
     const game = entry({
       gameType: 'classic',
@@ -195,14 +195,14 @@ describe('buildDraftCardItem — current player detection', () => {
   });
 });
 
-describe('buildDraftCardItem — legacy and unknown', () => {
+describe('buildDraftCardItem - legacy and unknown', () => {
   it('shows a dash for legacy pyramid games with zero total packs', () => {
     const card = buildDraftCardItem(
       entry({
         players: [player({ name: 'Alice', totalPacks: 0 }), player({ name: 'Bob', totalPacks: 0 })],
       }),
     );
-    expect(card.players[0].progressLabel).toBe('—');
+    expect(card.players[0].progressLabel).toBe('-');
   });
 
   it('skips players with no name at all', () => {

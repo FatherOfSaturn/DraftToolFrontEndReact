@@ -225,7 +225,7 @@ export function Header({ search }: HeaderProps) {
           >
             {account ? 'Account' : 'Sign In'}
           </button>
-          {/* Hamburger — visible below md */}
+          {/* Hamburger - visible below md */}
           <button
             className="flex lg:hidden items-center justify-center w-10 h-10 rounded-lg hover:bg-surface-container-highest/50 transition-colors"
             onClick={() => setMenuOpen((v) => !v)}

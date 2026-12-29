@@ -123,7 +123,7 @@ function BurnCardTile({ card, state, onClick, disabled }: BurnCardTileProps) {
           ? `${card.name} selected to burn`
           : state === 'draft'
             ? `${card.name} selected to draft`
-            : `${card.name} — not selected`
+            : `${card.name}, not selected`
       }
       className={`group relative aspect-[2.5/3.5] bg-surface-container rounded-xl overflow-hidden transition-all duration-200 flex flex-col border-2 text-left disabled:cursor-not-allowed disabled:opacity-60 ${borderClass}`}
     >

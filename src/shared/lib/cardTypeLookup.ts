@@ -4,7 +4,7 @@
  * "Land — Swamp Mountain" or "Creature — Elemental".
  *
  * TODO(scryfall): this is a small built-in lookup table, not a real card
- * database. You mentioned adding a Scryfall API lookup later — when you
+ * database. You mentioned adding a Scryfall API lookup later - when you
  * do, replace the body of `lookupTypeLine` with a real fetch (e.g. POST
  * https://api.scryfall.com/cards/collection for batch name lookups) and
  * everything downstream (the category classifier, the probability

@@ -123,6 +123,6 @@ describe('formatRelativeTime', () => {
 
   it('never shows a negative age and tolerates invalid dates', () => {
     expect(formatRelativeTime(new Date(NOW + 60_000).toISOString(), NOW)).toBe('just now');
-    expect(formatRelativeTime('not-a-date', NOW)).toBe('—');
+    expect(formatRelativeTime('not-a-date', NOW)).toBe('-');
   });
 });

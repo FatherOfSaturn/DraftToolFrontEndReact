@@ -5,8 +5,8 @@ import type { DraftPlayerSnapshot } from './classicGameTypes';
  *
  * Prefers the backend's `cardsLeftToDraft` field when present (the current
  * contract for `DraftPlayerSnapshot`). Falls back to a defensive computation
- * from `dealtCardPacks` — used by the mock and by snapshots that omit both
- * fields — so this never throws on a minimal player view:
+ * from `dealtCardPacks` - used by the mock and by snapshots that omit both
+ * fields - so this never throws on a minimal player view:
  *
  *   cardsLeftToDraft = dealtCardPacks.length × originalCardsInPack − cardsDrafted.length
  */

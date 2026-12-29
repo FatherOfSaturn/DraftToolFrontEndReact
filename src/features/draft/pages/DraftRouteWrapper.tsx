@@ -3,7 +3,7 @@ import { DraftPage } from './DraftPage';
 
 /**
  * DraftPage itself takes gameID/playerName as plain props rather than
- * reading the router directly — keeps it easier to reuse/test outside
+ * reading the router directly - keeps it easier to reuse/test outside
  * a router context. This wrapper is the only thing that knows about
  * useParams.
  */

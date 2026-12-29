@@ -31,7 +31,7 @@ function getStoredTheme(): string {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (stored && THEMES.some((t) => t.id === stored)) return stored;
   } catch {
-    // localStorage unavailable — fall back to default
+    // localStorage unavailable - fall back to default
   }
   return DEFAULT_THEME;
 }

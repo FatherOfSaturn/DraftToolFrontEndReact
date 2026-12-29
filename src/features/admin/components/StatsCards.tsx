@@ -141,7 +141,7 @@ export function StatsCards({ supportRequests }: StatsCardsProps) {
               <h3 className="font-label-sm text-outline uppercase tracking-widest">Draft Types</h3>
             </div>
             <span className="font-label-sm text-outline">
-              {drafts ? `${formatStat(completedGames)} / ${formatStat(totalGames)} done` : '—'}
+              {drafts ? `${formatStat(completedGames)} / ${formatStat(totalGames)} done` : '-'}
             </span>
           </div>
           <div className="flex items-center gap-md">
@@ -214,7 +214,7 @@ function FormatLegend({
         </span>
       </div>
       <span className="pl-3 text-[10px] text-outline">
-        {stats ? `${formatStat(stats.gamesCompleted)} completed` : '—'}
+        {stats ? `${formatStat(stats.gamesCompleted)} completed` : '-'}
       </span>
     </div>
   );

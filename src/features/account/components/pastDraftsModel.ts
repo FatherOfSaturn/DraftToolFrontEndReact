@@ -51,7 +51,7 @@ export function getGameBadge(
 
 export function playerProgressLabel(current: number, total: number, done: boolean): string {
   if (done) return 'Done';
-  if (total === 0) return '—';
+  if (total === 0) return '-';
   return `Pack ${current} of ${total}`;
 }
 

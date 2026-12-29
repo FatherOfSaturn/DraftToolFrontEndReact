@@ -8,7 +8,7 @@ interface TicketDetailModalProps {
 
 /**
  * Plain-text ticket detail view. All user-provided fields (title,
- * description, email) are rendered as text nodes — never HTML — so a
+ * description, email) are rendered as text nodes - never HTML - so a
  * spammy ticket cannot inject markup into the admin UI.
  */
 export function TicketDetailModal({ ticket, onClose }: TicketDetailModalProps) {
