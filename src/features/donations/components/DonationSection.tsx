@@ -106,8 +106,10 @@ export function DonationSection({ isLoggedIn, initialPresetCents }: DonationSect
           <h2 className="font-display text-headline-lg text-on-surface mb-md">Support the project</h2>
           <p className="font-body-md text-on-surface-variant mb-xl max-w-xl mx-auto">
             The site is a labor of love, kept alive through the generosity of the community.
-            Your contributions directly fuel the development of new features and the servers
-            that host the site.
+            Your contributions directly fuel the development of new features, visualizations,
+            and the servers that host the site (the main cost since I make the updates for fun).
+            I do not paywall any features on the site and don't have plans to. I do not survive
+            off this money, so do NOT feel any pressure to donate.
           </p>
 
           <div role="group" aria-label="Donation amount" className="flex flex-wrap justify-center gap-sm mb-lg">
