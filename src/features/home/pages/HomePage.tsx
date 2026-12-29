@@ -317,33 +317,6 @@ function ArchitectSection() {
   );
 }
 
-const TIERS = [
-  {
-    name: 'Basic',
-    price: '$1',
-    presetCents: 100,
-    labelClass: 'font-label-sm text-label-sm text-tertiary block mb-xs uppercase',
-    barClass: 'h-full bg-tertiary w-1/4 group-hover:w-full transition-all duration-500',
-    highlighted: false,
-  },
-  {
-    name: 'Supporter',
-    price: '$5',
-    presetCents: 500,
-    labelClass: 'font-label-sm text-label-sm text-primary block mb-xs uppercase',
-    barClass: 'h-full bg-primary w-1/2 group-hover:w-full transition-all duration-500',
-    highlighted: true,
-  },
-  {
-    name: 'Patron',
-    price: '$25',
-    presetCents: 2500,
-    labelClass: 'font-label-sm text-label-sm text-secondary block mb-xs uppercase',
-    barClass: 'h-full bg-secondary w-3/4 group-hover:w-full transition-all duration-500',
-    highlighted: false,
-  },
-] as const;
-
 function DonationSection() {
   return (
     <section id="donate" className="py-xl px-margin-mobile md:px-margin-desktop bg-surface-dim">
@@ -356,32 +329,6 @@ function DonationSection() {
             contributions directly fuel the development of new features, visualizations, and
             the servers that host the site.
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-md mb-xl">
-            {TIERS.map((tier) => (
-              <Link
-                key={tier.name}
-                to={`/donate?preset=${tier.presetCents}`}
-                className={
-                  tier.highlighted
-                    ? 'p-md rounded-xl bg-primary-container/20 border border-primary/50 hover:bg-primary-container/30 transition-all group relative'
-                    : 'p-md rounded-xl glass-panel hover:bg-surface-container-highest/40 transition-all border border-outline-variant/30 group'
-                }
-              >
-                {tier.highlighted && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-xs py-1 bg-primary text-on-primary text-[10px] font-bold rounded uppercase">
-                    Most Chosen
-                  </div>
-                )}
-                <span className={tier.labelClass}>
-                  {tier.name}
-                </span>
-                <span className="font-display text-headline-md text-on-surface">{tier.price}</span>
-                <div className="mt-sm h-1 w-full bg-surface-container-highest rounded-full overflow-hidden">
-                  <div className={tier.barClass} />
-                </div>
-              </Link>
-            ))}
-          </div>
           <Link
             to="/donate"
             className="inline-block px-xl py-md bg-tertiary text-on-tertiary font-headline-md rounded-xl hover:shadow-[0_0_30px_var(--glow-tertiary-soft)] transition-all"
